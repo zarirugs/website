@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fixture } from "./fixture.mjs";
+import * as calendar from "../instagram-worker/calendar.mjs";
 import { tick } from "../instagram-worker/index.mjs";
 import { verifyMedia } from "../instagram-worker/meta.mjs";
 
@@ -15,17 +16,7 @@ function request(body, from = origin) {
 
 const setup = () => fixture({
   "server-only": {},
-  "../../instagram-worker/calendar.mjs": {
-    categoryLimit: 2, weeklyLimit: 4,
-    indiaDay: (value) => new Date(Date.parse(value) + 19800000).toISOString().slice(0, 10),
-    indiaWeek: (value) => {
-      const date = new Date(Date.parse(value) + 19800000);
-      date.setUTCHours(0, 0, 0, 0);
-      date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
-      const start = +date - 19800000;
-      return { start, end: start + 604800000 };
-    },
-  },
+  "../../instagram-worker/calendar.mjs": calendar,
 });
 
 function addPost(sqlite, id, state, publishAt = "2026-11-29T11:00:00.000Z") {
@@ -51,7 +42,7 @@ test("the portal accepts retries for due posts and guards admin and future-post 
   assert.equal((await tryPost("late-reel")).status, 401);
 });
 
-test("the portal saves an approved IST slot and rejects a second post on that day", async () => {
+test("the portal allows same-day scheduling and rescheduling within the IST weekly limits", async () => {
   const { sqlite, route } = setup();
   sqlite.exec("UPDATE instagram_publisher SET enabled=1");
   const { POST } = route("instagram/publish");
@@ -64,11 +55,23 @@ test("the portal saves an approved IST slot and rejects a second post on that da
   const post = sqlite.prepare("SELECT * FROM instagram_posts").get();
   assert.equal(post.publish_at, "2098-11-30T14:00:00.000Z");
   assert.equal(post.approved_by, "test-admin");
-  assert.equal((await POST(request({ ...body, title: "Another Reel" }))).status, 409);
+  assert.equal((await POST(request({ ...body, title: "Another Reel", publishAt: "2098-11-29T19:30" }))).status, 202);
+  const another = sqlite.prepare("SELECT id FROM instagram_posts WHERE title='Another Reel'").get();
+  assert.equal((await POST(request({ action: "reschedule", postId: another.id, publishAt: "2098-11-30T20:30" }))).status, 202);
+  assert.equal(sqlite.prepare("SELECT publish_at FROM instagram_posts WHERE id=?").get(another.id).publish_at, "2098-11-30T15:00:00.000Z");
+  const educationFull = await POST(request({ ...body, publishAt: "2098-11-30T21:30" }));
+  assert.equal(educationFull.status, 409);
+  assert.match((await educationFull.json()).error, /already has 2 education posts/);
+  assert.equal((await POST(request({ ...body, category: "trend", publishAt: "2098-11-30T21:30" }))).status, 202);
+  assert.equal((await POST(request({ ...body, category: "trend", publishAt: "2098-11-30T22:30" }))).status, 202);
+  const weekFull = await POST(request({ ...body, publishAt: "2098-11-30T23:30" }));
+  assert.equal(weekFull.status, 409);
+  assert.match((await weekFull.json()).error, /already has 4 posts/);
+  assert.equal((await POST(request({ ...body, publishAt: "2098-12-01T00:00" }))).status, 202);
   assert.equal((await POST(request({ ...body, mediaUrl: "https://example.com/reel.mp4" }))).status, 400);
 });
 
-test("the Cloudflare tick saves the Meta container and publishes it once", async (t) => {
+test("the Cloudflare tick publishes once even if a post was already published today", async (t) => {
   const { sqlite, database } = fixture();
   let creates = 0;
   let publishes = 0;
@@ -78,7 +81,9 @@ test("the Cloudflare tick saves the Meta container and publishes it once", async
     const url = new URL(raw);
     if (url.hostname === "zarirugs.com") return new Response(null, { headers: { "content-type": "video/mp4" } });
     if (url.pathname.endsWith("/me")) return Response.json({ id: "123", username: "zarirugs" });
-    if (url.pathname.endsWith("/media") && options.method === "GET") return Response.json({ data: [] });
+    if (url.pathname.endsWith("/media") && options.method === "GET") {
+      return Response.json({ data: [{ id: "earlier-post", timestamp: new Date().toISOString(), media_product_type: "FEED" }] });
+    }
     if (url.pathname.endsWith("/media")) {
       creates += 1;
       return Response.json({ id: "456" });

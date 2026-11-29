@@ -17,7 +17,7 @@ Both the storefront and this portal declare the same `ZARI_MEDIA` bucket binding
 
 ## Instagram publishing
 
-The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Schedule a post**, **Reschedule**, and **Retry publish** in ZARI Operations. The Worker enforces the live feed cap and one post per India calendar day.
+The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Schedule a post**, **Reschedule**, and **Retry publish** in ZARI Operations. The portal allows multiple posts on the same day within the weekly limits of four posts total and two per category. The Worker checks the live feed against the four-post cap for each Monday–Sunday week in IST.
 
 The first deployment imports GitHub's historical queue and publication receipts with the Cloudflare publisher disabled. When the GitHub publishing workflow has been retired and the Cloudflare Worker has checked the Instagram account, the admin deployment enables the Cloudflare schedule. Deployments keep the publisher's existing secrets. The Worker renews the Instagram token before expiry and stores the replacement encrypted in D1.
 

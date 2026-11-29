@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { D1Database } from "./d1";
-import { categoryLimit, indiaDay, indiaWeek, weeklyLimit } from "../../instagram-worker/calendar.mjs";
+import { categoryLimit, indiaWeek, weeklyLimit } from "../../instagram-worker/calendar.mjs";
 import type { PostStatus } from "./instagram";
 
 type State = "scheduled" | "processing" | "failed" | "published" | "native" | "archived" | "deferred";
@@ -92,22 +92,27 @@ function mediaUrl(value: unknown) {
 }
 
 const occupied = "state IN ('scheduled','processing','failed','deferred','native','published')";
-const dateAndWeekGuard = `
-  (SELECT COUNT(*) FROM instagram_posts WHERE ${occupied} AND id<>?
-    AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?)<${weeklyLimit}
-  AND (SELECT COUNT(*) FROM instagram_posts WHERE ${occupied} AND id<>? AND category=?
-    AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?)<${categoryLimit}
-  AND NOT EXISTS (SELECT 1 FROM instagram_posts WHERE ${occupied} AND id<>?
-    AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?)`;
+const weekCounts = `SELECT COUNT(*) AS total, COUNT(CASE WHEN category=? THEN 1 END) AS category_total
+  FROM instagram_posts WHERE ${occupied} AND id<>?
+    AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?`;
+const weekCapacityGuard = `EXISTS (SELECT 1 FROM (${weekCounts})
+  WHERE total<${weeklyLimit} AND category_total<${categoryLimit})`;
 
-function guardValues(id: string, category: string, publishAt: string) {
+function weekValues(id: string, category: string, publishAt: string) {
   const { start, end } = indiaWeek(publishAt);
-  const day = Date.parse(indiaDay(publishAt) + "T00:00:00+05:30");
-  return [
-    id, new Date(start).toISOString(), new Date(end).toISOString(),
-    id, category, new Date(start).toISOString(), new Date(end).toISOString(),
-    id, new Date(day).toISOString(), new Date(day + 86400000).toISOString(),
-  ];
+  return [category, id, new Date(start).toISOString(), new Date(end).toISOString()];
+}
+
+async function weekCapacityError(database: D1Database, id: string, category: string, publishAt: string) {
+  const counts = await database.prepare(weekCounts).bind(...weekValues(id, category, publishAt))
+    .first<{ total: number; category_total: number }>();
+  if (counts && counts.total >= weeklyLimit) {
+    return `The selected week already has ${weeklyLimit} posts. Choose a time in another week.`;
+  }
+  if (counts && counts.category_total >= categoryLimit) {
+    return `The selected week already has ${categoryLimit} ${category} posts. Choose a time in another week.`;
+  }
+  return null;
 }
 
 export async function scheduleInstagramPost(database: D1Database, adminId: string, body: Record<string, unknown>) {
@@ -124,9 +129,12 @@ export async function scheduleInstagramPost(database: D1Database, adminId: strin
   const id = crypto.randomUUID();
   const inserted = await database.prepare(`INSERT INTO instagram_posts
     (id,title,caption,media_url,media_type,category,publish_at,state,approved_by)
-    SELECT ?,?,?,?,?,?,?,'scheduled',? WHERE ${dateAndWeekGuard} RETURNING id`)
-    .bind(id, title, caption, url, mediaType, category, publishAt, adminId, ...guardValues(id, category, publishAt)).first();
-  if (!inserted) throw new InstagramScheduleError("That day or week is already full under the ZARI posting policy.", 409);
+    SELECT ?,?,?,?,?,?,?,'scheduled',? WHERE ${weekCapacityGuard} RETURNING id`)
+    .bind(id, title, caption, url, mediaType, category, publishAt, adminId, ...weekValues(id, category, publishAt)).first();
+  if (!inserted) {
+    const message = await weekCapacityError(database, id, category, publishAt);
+    throw new InstagramScheduleError(message ?? "The schedule changed. Refresh and try again.", 409);
+  }
   return id;
 }
 
@@ -137,9 +145,17 @@ export async function rescheduleInstagramPost(database: D1Database, id: string, 
   const updated = await database.prepare(`UPDATE instagram_posts SET publish_at=?, state='scheduled', next_attempt=0, retry_requested=NULL, last_error=NULL, attempts=0
     WHERE id=? AND state IN ('scheduled','deferred','failed') AND publish_requested_at IS NULL
     AND (SELECT lease_until FROM instagram_publisher WHERE id=1)<=?
-    AND ${dateAndWeekGuard} RETURNING id`)
-    .bind(publishAt, id, Date.now(), ...guardValues(id, post.category, publishAt)).first();
-  if (!updated) throw new InstagramScheduleError("That slot is full, the post is already publishing, or the publisher is busy. Refresh and try again.", 409);
+    AND ${weekCapacityGuard} RETURNING id`)
+    .bind(publishAt, id, Date.now(), ...weekValues(id, post.category, publishAt)).first();
+  if (updated) return;
+  const current = await database.prepare("SELECT state,publish_requested_at FROM instagram_posts WHERE id=?")
+    .bind(id).first<Pick<PostRow, "state" | "publish_requested_at">>();
+  if (current?.state === "published") throw new InstagramScheduleError("This post has already been published.", 409);
+  if (current?.state === "processing" || current?.publish_requested_at) {
+    throw new InstagramScheduleError("This post has a publication attempt in progress. Check its publishing activity before rescheduling.", 409);
+  }
+  const message = await weekCapacityError(database, id, post.category, publishAt);
+  throw new InstagramScheduleError(message ?? "The publisher is updating the schedule. Refresh and try again.", 409);
 }
 
 export async function requestInstagramRetry(database: D1Database, id?: string) {

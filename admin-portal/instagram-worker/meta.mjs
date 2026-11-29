@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
-import { indiaDay, indiaWeek, weeklyLimit } from "./calendar.mjs";
+import { indiaWeek, weeklyLimit } from "./calendar.mjs";
 
 export class MetaError extends Error {
   constructor(message, { authentication = false, transient = false } = {}) {
@@ -77,10 +77,8 @@ export async function checkAccount(env, token) {
 
 export async function publishingLimit(env, token, nowIso) {
   const { start, end } = indiaWeek(nowIso);
-  const today = indiaDay(nowIso);
   let after;
   let count = 0;
-  let postedToday = false;
   for (let page = 0; page < 5; page += 1) {
     const result = await requestMeta(env, token, `${env.INSTAGRAM_ACCOUNT_ID}/media`, {
       fields: "id,timestamp,media_product_type", limit: "100", ...(after ? { after } : {}),
@@ -91,10 +89,8 @@ export async function publishingLimit(env, token, nowIso) {
       if (!Number.isFinite(time)) throw new MetaError("Instagram returned a post with an unreadable timestamp.");
       if (entry.media_product_type === "STORY") continue;
       if (time >= start && time < end) count += 1;
-      if (indiaDay(entry.timestamp) === today) postedToday = true;
     }
     if (count >= weeklyLimit) return "Four posts have already been published this India calendar week.";
-    if (postedToday) return "An Instagram post has already been published today.";
     if (!result.paging?.next || (result.data.length && result.data.every((entry) => Date.parse(entry.timestamp) < start))) {
       return null;
     }
