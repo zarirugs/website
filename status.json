@@ -1,9 +1,8 @@
 {
   "posts": {},
   "connection": {
-    "status": "failed",
-    "message": "The Instagram access token expired. Replace INSTAGRAM_ACCESS_TOKEN in GitHub Actions.",
-    "timestamp": "2026-11-29T11:43:28.394Z",
-    "runId": "46258627392"
+    "status": "connected",
+    "timestamp": "2026-11-29T12:29:54.290Z",
+    "runId": "46262541502"
   }
 }
