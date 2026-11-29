@@ -8,7 +8,7 @@ import AuthFrame from "./AuthFrame";
 import { requestJson } from "@/lib/client/api";
 import styles from "./auth.module.css";
 
-export default function LoginForm() {
+export default function LoginForm({ destination }: { destination: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +25,7 @@ export default function LoginForm() {
         method: "POST",
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      router.replace("/dashboard");
+      router.replace(destination);
       router.refresh();
     } catch (error) {
       setMessage(

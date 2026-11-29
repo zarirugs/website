@@ -9,12 +9,13 @@ import { requestJson } from "@/lib/client/api";
 import { Feedback, useFeedback } from "./Feedback";
 import styles from "./shell.module.css";
 
-export type WorkspaceView = "overview" | "categories" | "media" | "orders";
+export type WorkspaceView = "overview" | "categories" | "media" | "orders" | "instagram";
 const navigation = [
   ["overview", "Overview", "01"],
   ["categories", "Collections", "02"],
   ["media", "Media library", "03"],
   ["orders", "Order desk", "04"],
+  ["instagram", "Instagram", "05"],
 ] as const;
 
 export default function AdminShell({
@@ -59,7 +60,8 @@ export default function AdminShell({
             <Link
               key={view}
               href={
-                view === "overview" ? "/dashboard" : `/dashboard?view=${view}`
+                view === "overview" ? "/dashboard"
+                  : view === "instagram" ? "/dashboard/instagram" : `/dashboard?view=${view}`
               }
               className={active === view ? styles.current : undefined}
               aria-current={active === view ? "page" : undefined}

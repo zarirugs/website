@@ -2,6 +2,7 @@ import LoginForm from "@/components/LoginForm";
 
 export const metadata = { title: "Sign in | ZARI Operations" };
 
-export default function LoginPage() {
-  return <LoginForm />;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <LoginForm destination={next === "instagram" ? "/dashboard/instagram" : "/dashboard"} />;
 }
