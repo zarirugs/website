@@ -36,8 +36,6 @@ jobs:
   publish:
     name: Publish next approved post
     runs-on: ubuntu-latest
-    env:
-      PUBLISHER_OUTCOME_FILE: ${{ runner.temp }}/instagram-publisher-outcome.json
 
     steps:
       - name: Check out source and publication tags
@@ -50,11 +48,9 @@ jobs:
         with:
           node-version: 24
 
-      - name: Validate content queue
-        run: node scripts/marketing/validate-queue.mjs
-
-      - name: Publish one post
+      - name: Check queue and publish one post
         env:
+          PUBLISHER_OUTCOME_FILE: ${{ runner.temp }}/instagram-publisher-outcome.json
           INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_GRAPH_VERSION: ${{ vars.INSTAGRAM_GRAPH_VERSION }}
@@ -64,4 +60,6 @@ jobs:
 
       - name: Save publishing status for ZARI Operations
         if: ${{ !cancelled() }}
+        env:
+          PUBLISHER_OUTCOME_FILE: ${{ runner.temp }}/instagram-publisher-outcome.json
         run: node scripts/marketing/save-publisher-outcome.mjs

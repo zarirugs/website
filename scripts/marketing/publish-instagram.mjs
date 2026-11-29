@@ -193,6 +193,7 @@ async function checkConnection(accountId, accessToken) {
 async function run() {
   const accountId = process.env.INSTAGRAM_ACCOUNT_ID;
   const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
+  const posts = readAndValidateQueue();
 
   if (connectionOnly) {
     await checkConnection(accountId, accessToken);
@@ -204,7 +205,6 @@ async function run() {
     return;
   }
 
-  const posts = readAndValidateQueue();
   post = selectPost(posts);
 
   if (!post) {
