@@ -6,9 +6,10 @@ import AdminShell from "@/components/AdminShell";
 import layout from "@/components/workspace.module.css";
 import { getAuthenticatedAdmin } from "@/lib/server/auth";
 import { getDatabase } from "@/lib/server/database";
-import { getInstagramDashboard, instagramRunUrl, isRetryableInstagramPost, type PostStatus } from "@/lib/server/instagram";
-import { getInstagramDispatchApp } from "@/lib/server/instagram-dispatch";
+import { getInstagramDashboard, instagramRunUrl, type PostStatus } from "@/lib/server/instagram";
+import { getCloudflareInstagramDashboard, getInstagramRuntime } from "@/lib/server/instagram-cloudflare";
 import PublishAction from "./PublishAction";
+import ScheduleForm from "./ScheduleForm";
 import styles from "./instagram.module.css";
 
 export const metadata = { title: "Instagram | ZARI Operations" };
@@ -36,7 +37,9 @@ const filters = {
   all: "All posts",
 } as const;
 
-type Post = NonNullable<Awaited<ReturnType<typeof getInstagramDashboard>>["posts"]>[number];
+type CloudflarePost = Awaited<ReturnType<typeof getCloudflareInstagramDashboard>>["posts"][number];
+type LegacyPost = NonNullable<Awaited<ReturnType<typeof getInstagramDashboard>>["posts"]>[number];
+type Post = CloudflarePost | LegacyPost;
 
 function DateTime({ value }: { value: string }) {
   return <time dateTime={value}>{date.format(new Date(value))} · {time.format(new Date(value))} IST</time>;
@@ -48,15 +51,17 @@ function matches(post: Post, filter: keyof typeof filters) {
     case "attention": return attention.has(post.label);
     case "published": return post.label === "Published";
     case "all": return true;
-    default: return post.label === "Scheduled" || post.label === "Instagram app" || attention.has(post.label);
+    default: return post.label === "Scheduled" || post.label === "Processing" || post.label === "Instagram app" || attention.has(post.label);
   }
 }
 
-function PostCard({ post, canDispatch }: { post: Post; canDispatch: boolean }) {
-  const name = post.id.replace(/^\d{4}-\d{2}-\d{2}-/, "").replaceAll("-", " ");
+function PostCard({ post }: { post: Post }) {
+  const isCloudflare = "title" in post;
+  const name = isCloudflare ? post.title : post.id.replace(/^\d{4}-\d{2}-\d{2}-/, "").replaceAll("-", " ");
   const hasIssue = attention.has(post.label);
-  const attempt = post.attempt;
-  const message = (post.label === "Failed" || post.label === "Deferred") && attempt?.message;
+  const attempt = !isCloudflare ? post.attempt : undefined;
+  const publishedAt = isCloudflare ? post.publishedAt : attempt?.status === "published" ? attempt.timestamp : null;
+  const message = isCloudflare ? post.lastError : attempt?.message;
   const mediaUrl = /^https:\/\//i.test(post.mediaUrl) ? post.mediaUrl : null;
   return (
     <article className={styles.post}>
@@ -73,15 +78,14 @@ function PostCard({ post, canDispatch }: { post: Post; canDispatch: boolean }) {
       </div>
       <dl className={styles.dates}>
         <div><dt>Scheduled for</dt><dd><DateTime value={post.publishAt} /></dd></div>
-        {post.label === "Published" && attempt?.status === "published" && (
-          <div><dt>Publication recorded</dt><dd><DateTime value={attempt.timestamp} /></dd></div>
+        {post.label === "Published" && publishedAt && (
+          <div><dt>Published</dt><dd><DateTime value={publishedAt} /></dd></div>
         )}
       </dl>
-      {message && attempt && (
+      {message && (post.label === "Failed" || post.label === "Deferred") && (
         <div className={styles.issue}>
           <p>{message}</p>
-          <p>Recorded <DateTime value={attempt.timestamp} /></p>
-          <a href={instagramRunUrl(attempt.runId)}>View workflow log</a>
+          {attempt && <a href={instagramRunUrl(attempt.runId)}>View workflow log</a>}
         </div>
       )}
       {post.label === "Instagram app" && <p className={styles.note}>Uses Instagram’s native scheduler for music.</p>}
@@ -90,7 +94,8 @@ function PostCard({ post, canDispatch }: { post: Post; canDispatch: boolean }) {
         <p>{post.caption}</p>
       </details>
       {mediaUrl && <a className={styles.media} href={mediaUrl} target="_blank" rel="noreferrer">View media ↗</a>}
-      {canDispatch && isRetryableInstagramPost(post.label) && <PublishAction postId={post.id} />}
+      {isCloudflare && post.canRetry && <PublishAction postId={post.id} />}
+      {isCloudflare && post.canReschedule && <ScheduleForm postId={post.id} />}
     </article>
   );
 }
@@ -99,17 +104,20 @@ export default async function InstagramPage({ searchParams }: {
   searchParams: Promise<{ filter?: string }>;
 }) {
   const requestHeaders = await headers();
+  const database = await getDatabase();
   const admin = await getAuthenticatedAdmin(
     new Request("https://admin.zarirugs.com", { headers: { cookie: requestHeaders.get("cookie") ?? "" } }),
-    await getDatabase(),
+    database,
   );
   if (!admin) redirect("/login?next=instagram");
 
-  const [{ filter }, dashboard, dispatchApp] = await Promise.all([
-    searchParams, getInstagramDashboard(), getInstagramDispatchApp(),
-  ]);
+  const [{ filter }, runtime] = await Promise.all([searchParams, getInstagramRuntime(database)]);
+  const cloudflare = runtime?.enabled ? await getCloudflareInstagramDashboard(database) : null;
+  const dashboard = cloudflare ? null : await getInstagramDashboard();
+  const queue = cloudflare?.posts ?? dashboard?.posts;
+  const checkedAt = runtime?.enabled ? runtime.last_tick : dashboard?.checkedAt;
   const selected = filter && Object.hasOwn(filters, filter) ? filter as keyof typeof filters : "active";
-  const posts = dashboard.posts?.filter((post) => matches(post, selected)).sort((a, b) => {
+  const posts = queue?.filter((post) => matches(post, selected)).sort((a, b) => {
     const dates = Date.parse(a.publishAt) - Date.parse(b.publishAt);
     return selected === "published" || selected === "all" ? -dates : dates;
   });
@@ -121,49 +129,78 @@ export default async function InstagramPage({ searchParams }: {
           <h1>Instagram publishing</h1>
           <p className={layout.intro}>@zarirugs · All times in India Standard Time</p>
         </div>
-        {dispatchApp && <PublishAction />}
+        {cloudflare && <div className={layout.headerActions}><PublishAction /><PublishAction action="check" /></div>}
       </header>
 
-      {!dispatchApp && (
-        <p className={styles.notice} role="status">Publishing retries require a GitHub App connection.</p>
+      {cloudflare && runtime && (
+        <>
+          <p className={runtime.connection_error ? styles.notice : styles.note} role="status">
+            Instagram {runtime.connection === "connected" ? "connected" : runtime.connection === "pending" ? "connection pending" : "connection needs attention"}.
+            {runtime.connection_error && <> {runtime.connection_error}</>}
+            {runtime.expires_at && <> Token expires <DateTime value={runtime.expires_at} />.</>}
+          </p>
+          <ScheduleForm />
+        </>
       )}
-      {dashboard.unavailable.length > 0 && (
+      {!cloudflare && <p className={styles.notice} role="status">
+        Cloudflare publisher setup is in progress.
+        {runtime?.connection === "connected" && <> Instagram is connected.</>}
+        {runtime?.connection_error && <> {runtime.connection_error}</>}
+        {runtime?.last_tick && <> Last worker check <DateTime value={runtime.last_tick} />.</>}
+      </p>}
+      {dashboard && dashboard.unavailable.length > 0 && (
         <p className={styles.notice} role="status">Couldn’t load {dashboard.unavailable.join(", ")} from GitHub. Refresh in a minute to try again.</p>
       )}
-      {dashboard.connection?.status === "failed" && (
+      {dashboard?.connection?.status === "failed" && (
         <section className={styles.connection} aria-labelledby="connection-heading">
           <h2 id="connection-heading">Instagram connection failed</h2>
           <p>{dashboard.connection.message}</p>
           <a href={instagramRunUrl(dashboard.connection.runId)}>View connection error ↗</a>
         </section>
       )}
-      {dashboard.queueIssue && (
+      {dashboard?.queueIssue && (
         <p className={styles.notice}>{dashboard.queueIssue.message} <a href={instagramRunUrl(dashboard.queueIssue.runId)}>View workflow log</a></p>
       )}
 
       <section aria-labelledby="posts-heading">
         <div className={styles.sectionHeading}>
           <h2 id="posts-heading">Posts</h2>
-          <span className={styles.note}>Checked <DateTime value={dashboard.checkedAt} /></span>
+          {checkedAt && <span className={styles.note}>Checked <DateTime value={checkedAt} /></span>}
         </div>
-        {dashboard.posts && (
+        {queue && (
           <>
             <nav className={styles.filters} aria-label="Filter Instagram posts">
               {(Object.keys(filters) as (keyof typeof filters)[]).map((key) => (
                 <Link href={key === "active" ? route : `${route}?filter=${key}`} key={key}
                   aria-current={selected === key ? "page" : undefined} prefetch={false}>
-                  {filters[key]} <span>{dashboard.posts?.filter((post) => matches(post, key)).length}</span>
+                  {filters[key]} <span>{queue.filter((post) => matches(post, key)).length}</span>
                 </Link>
               ))}
             </nav>
             {posts?.length ? (
-              <div className={styles.posts}>{posts.map((post) => <PostCard key={post.id} post={post} canDispatch={Boolean(dispatchApp)} />)}</div>
+              <div className={styles.posts}>{posts.map((post) => <PostCard key={post.id} post={post} />)}</div>
             ) : <p className={styles.empty}>No posts in this view.</p>}
           </>
         )}
       </section>
 
-      {dashboard.runs && (
+      {cloudflare && (
+        <section className={styles.activity} aria-labelledby="activity-heading">
+          <div className={styles.sectionHeading}><h2 id="activity-heading">Publishing activity</h2></div>
+          <ul className={styles.runs}>
+            {cloudflare.events.map((event) => (
+              <li key={event.id}>
+                <div><DateTime value={event.happened_at} />
+                  <span className={styles.note}>{event.title ?? "Instagram connection"}{event.message && <> · {event.message}</>}</span>
+                </div>
+                <span className={styles.badge} data-tone={event.state === "failed" ? "alert" : "neutral"}>{event.state}</span>
+              </li>
+            ))}
+          </ul>
+          {!cloudflare.events.length && <p className={styles.empty}>No publishing activity yet.</p>}
+        </section>
+      )}
+      {dashboard?.runs && (
         <section className={styles.activity} aria-labelledby="activity-heading">
           <div className={styles.sectionHeading}><h2 id="activity-heading">Recent workflow runs</h2></div>
           {dashboard.savedRunsReason && (

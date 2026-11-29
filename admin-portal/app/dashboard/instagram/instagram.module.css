@@ -250,3 +250,36 @@
 .publishError {
   color: var(--danger);
 }
+
+.schedule {
+  margin-block: 1rem;
+  border: 1px solid var(--line);
+  padding: 0.75rem 1rem;
+  background: white;
+}
+
+.schedule summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+
+.schedule form {
+  margin-top: 0.75rem;
+}
+
+.scheduleFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.scheduleFields textarea {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 0.65rem;
+  resize: vertical;
+}

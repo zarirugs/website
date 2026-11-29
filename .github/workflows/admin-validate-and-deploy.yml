@@ -56,8 +56,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out source
+      - name: Check out source and publication receipts
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -80,6 +82,29 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: admin-portal
           command: d1 migrations apply zari-orders --remote
+
+      - name: Deploy and initialise the Instagram publisher
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ADMIN_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_GRAPH_VERSION: ${{ vars.INSTAGRAM_GRAPH_VERSION }}
+          CI: true
+        run: |
+          config=admin-portal/instagram-worker/wrangler.jsonc
+          git fetch --tags origin refs/heads/main:refs/remotes/origin/main
+          node admin-portal/instagram-worker/import-queue.mjs "$RUNNER_TEMP/instagram-import.sql"
+          node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" --file "$RUNNER_TEMP/instagram-import.sql"
+          node_modules/.bin/wrangler deploy --config "$config"
+          node admin-portal/instagram-worker/seed-secrets.mjs
+          if git show origin/main:.github/workflows/instagram-publish.yml | grep -q 'Cloudflare publisher is authoritative'; then
+            node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" \
+              --command "UPDATE instagram_publisher SET enabled=1 WHERE id=1 AND connection='connected'; SELECT enabled,connection,last_tick FROM instagram_publisher WHERE id=1;"
+          else
+            node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" \
+              --command "SELECT enabled,connection,last_tick FROM instagram_publisher WHERE id=1;"
+          fi
 
       - name: Deploy with Wrangler
         uses: cloudflare/wrangler-action@v4

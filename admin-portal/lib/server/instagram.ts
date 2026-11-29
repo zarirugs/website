@@ -96,7 +96,7 @@ async function getSources(refresh: boolean) {
 }
 
 export type PostStatus = "Published" | "Scheduled" | "Overdue" | "Failed" | "Deferred" |
-  "Instagram app" | "Needs rescheduling" | "Draft" | "Unverified";
+  "Instagram app" | "Needs rescheduling" | "Draft" | "Unverified" | "Processing";
 
 function getPostStatus(
   post: Post, attempt: RecordedStatus | undefined,

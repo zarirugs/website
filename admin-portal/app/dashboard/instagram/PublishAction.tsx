@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { requestJson } from "@/lib/client/api";
 import layout from "@/components/workspace.module.css";
 import styles from "./instagram.module.css";
 
-export default function PublishAction({ postId }: { postId?: string }) {
+export default function PublishAction({ postId, action = "retry" }: { postId?: string; action?: "check" | "retry" }) {
+  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [queued, setQueued] = useState(false);
   const [error, setError] = useState("");
@@ -14,13 +16,14 @@ export default function PublishAction({ postId }: { postId?: string }) {
     setPending(true);
     setError("");
     try {
-      await requestJson<{ runId: number | null }>("/api/instagram/publish", {
+      await requestJson<{ accepted: boolean }>("/api/instagram/publish", {
         method: "POST",
-        body: JSON.stringify(postId ? { action: "retry", postId } : { action: "check" }),
+        body: JSON.stringify({ action, postId }),
       });
       setQueued(true);
+      router.refresh();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Could not request the workflow.");
+      setError(failure instanceof Error ? failure.message : "Could not reach the publisher.");
     } finally {
       setPending(false);
     }
@@ -34,12 +37,12 @@ export default function PublishAction({ postId }: { postId?: string }) {
         onClick={() => void start()}
         disabled={pending || queued}
       >
-        {pending ? "Starting…" : postId ? "Retry publish" : "Check connection"}
+        {pending ? "Starting…" : action === "check" ? "Check connection" : postId ? "Retry publish" : "Retry due post"}
       </button>
       {queued && (
         <p role="status">
-          {postId ? "Publish retry requested." : "Connection check requested."}{" "}
-          <a href="#activity-heading">Recent workflow runs</a>
+          {action === "check" ? "Connection check requested." : "Publish retry requested."}{" "}
+          <a href="#activity-heading">Publishing activity</a>
         </p>
       )}
       {error && <p className={styles.publishError} role="alert">{error}</p>}

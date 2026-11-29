@@ -1,0 +1,156 @@
+import "server-only";
+
+import type { D1Database } from "./d1";
+import { categoryLimit, indiaDay, indiaWeek, weeklyLimit } from "../../instagram-worker/calendar.mjs";
+import type { PostStatus } from "./instagram";
+
+type State = "scheduled" | "processing" | "failed" | "published" | "native" | "archived" | "deferred";
+type PostRow = {
+  id: string;
+  title: string;
+  caption: string;
+  media_type: string;
+  media_url: string;
+  category: string | null;
+  publish_at: string;
+  state: State;
+  last_error: string | null;
+  published_at: string | null;
+  publish_requested_at: string | null;
+};
+type Runtime = {
+  enabled: number;
+  connection: string;
+  connection_error: string | null;
+  checked_at: string | null;
+  last_tick: string | null;
+  expires_at: string | null;
+};
+type Activity = { id: number; title: string | null; state: string; message: string | null; happened_at: string };
+
+export class InstagramScheduleError extends Error {
+  constructor(message: string, public readonly status = 400) {
+    super(message);
+  }
+}
+
+export async function getInstagramRuntime(database: D1Database) {
+  return database.prepare("SELECT enabled, connection, connection_error, checked_at, last_tick, expires_at FROM instagram_publisher WHERE id=1")
+    .first<Runtime>();
+}
+
+function postLabel(post: PostRow): PostStatus {
+  const labels: Record<Exclude<State, "scheduled" | "processing">, PostStatus> = {
+    failed: "Failed", published: "Published", native: "Instagram app", archived: "Needs rescheduling", deferred: "Deferred",
+  };
+  if (post.state === "processing") return "Processing";
+  if (post.state === "scheduled") return Date.parse(post.publish_at) <= Date.now() ? "Overdue" : "Scheduled";
+  return labels[post.state];
+}
+
+export async function getCloudflareInstagramDashboard(database: D1Database) {
+  const [posts, events] = await Promise.all([
+    database.prepare(`SELECT id,title,caption,media_type,media_url,category,publish_at,state,last_error,published_at,publish_requested_at
+      FROM instagram_posts ORDER BY publish_at DESC`).all<PostRow>(),
+    database.prepare(`SELECT a.id,p.title,a.state,a.message,a.happened_at FROM instagram_activity a
+      LEFT JOIN instagram_posts p ON p.id=a.post_id ORDER BY a.id DESC LIMIT 20`).all<Activity>(),
+  ]);
+  return {
+    posts: posts.results.map((post) => ({
+      id: post.id, title: post.title, caption: post.caption, mediaType: post.media_type, mediaUrl: post.media_url,
+      contentCategory: post.category ?? undefined, publishAt: post.publish_at, label: postLabel(post),
+      lastError: post.last_error, publishedAt: post.published_at,
+      canReschedule: !post.publish_requested_at && ["scheduled", "failed", "deferred"].includes(post.state),
+      canRetry: ["failed", "deferred", "scheduled"].includes(post.state) && Date.parse(post.publish_at) <= Date.now(),
+    })),
+    events: events.results,
+  };
+}
+
+function civilTime(value: unknown) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
+    throw new InstagramScheduleError("Choose a publishing date and time in IST.");
+  }
+  const time = Date.parse(value + ":00+05:30");
+  if (!Number.isFinite(time) || new Date(time + 19800000).toISOString().slice(0, 16) !== value || time <= Date.now()) {
+    throw new InstagramScheduleError("Choose a publishing time in the future.");
+  }
+  return new Date(time).toISOString();
+}
+
+function mediaUrl(value: unknown) {
+  if (typeof value !== "string" || value.length > 500) return null;
+  try {
+    const url = new URL(value);
+    if (url.origin !== "https://zarirugs.com" || url.search || url.hash || url.username || url.password) return null;
+    const asset = /^\/marketing\/instagram\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:mp4|jpe?g)$/i.test(url.pathname);
+    const library = /^\/api\/media\/[a-z0-9-]+$/i.test(url.pathname);
+    return asset || library ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+const occupied = "state IN ('scheduled','processing','failed','deferred','native','published')";
+const dateAndWeekGuard = `
+  (SELECT COUNT(*) FROM instagram_posts WHERE ${occupied} AND id<>?
+    AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?)<${weeklyLimit}
+  AND (SELECT COUNT(*) FROM instagram_posts WHERE ${occupied} AND id<>? AND category=?
+    AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?)<${categoryLimit}
+  AND NOT EXISTS (SELECT 1 FROM instagram_posts WHERE ${occupied} AND id<>?
+    AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?)`;
+
+function guardValues(id: string, category: string, publishAt: string) {
+  const { start, end } = indiaWeek(publishAt);
+  const day = Date.parse(indiaDay(publishAt) + "T00:00:00+05:30");
+  return [
+    id, new Date(start).toISOString(), new Date(end).toISOString(),
+    id, category, new Date(start).toISOString(), new Date(end).toISOString(),
+    id, new Date(day).toISOString(), new Date(day + 86400000).toISOString(),
+  ];
+}
+
+export async function scheduleInstagramPost(database: D1Database, adminId: string, body: Record<string, unknown>) {
+  const publishAt = civilTime(body.publishAt);
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  const caption = typeof body.caption === "string" ? body.caption.trim() : "";
+  const url = mediaUrl(body.mediaUrl);
+  const { mediaType, category } = body;
+  if (!title || title.length > 120 || !caption || [...caption].length > 2200 || !url ||
+      (mediaType !== "IMAGE" && mediaType !== "REELS") || (category !== "education" && category !== "trend")) {
+    throw new InstagramScheduleError("Enter a title, a caption up to 2,200 characters, a ZARI media URL, a type and a category.");
+  }
+
+  const id = crypto.randomUUID();
+  const inserted = await database.prepare(`INSERT INTO instagram_posts
+    (id,title,caption,media_url,media_type,category,publish_at,state,approved_by)
+    SELECT ?,?,?,?,?,?,?,'scheduled',? WHERE ${dateAndWeekGuard} RETURNING id`)
+    .bind(id, title, caption, url, mediaType, category, publishAt, adminId, ...guardValues(id, category, publishAt)).first();
+  if (!inserted) throw new InstagramScheduleError("That day or week is already full under the ZARI posting policy.", 409);
+  return id;
+}
+
+export async function rescheduleInstagramPost(database: D1Database, id: string, value: unknown) {
+  const publishAt = civilTime(value);
+  const post = await database.prepare("SELECT category FROM instagram_posts WHERE id=?").bind(id).first<{ category: string | null }>();
+  if (!post?.category) throw new InstagramScheduleError("This post has no active scheduling category.", 409);
+  const updated = await database.prepare(`UPDATE instagram_posts SET publish_at=?, state='scheduled', next_attempt=0, retry_requested=NULL, last_error=NULL, attempts=0
+    WHERE id=? AND state IN ('scheduled','deferred','failed') AND publish_requested_at IS NULL
+    AND (SELECT lease_until FROM instagram_publisher WHERE id=1)<=?
+    AND ${dateAndWeekGuard} RETURNING id`)
+    .bind(publishAt, id, Date.now(), ...guardValues(id, post.category, publishAt)).first();
+  if (!updated) throw new InstagramScheduleError("That slot is full, the post is already publishing, or the publisher is busy. Refresh and try again.", 409);
+}
+
+export async function requestInstagramRetry(database: D1Database, id?: string) {
+  const now = Date.now();
+  const available = "state IN ('scheduled','failed','deferred') AND publish_at<=?";
+  const at = new Date(now).toISOString();
+  const updated = await database.prepare(`UPDATE instagram_posts
+    SET state='scheduled', next_attempt=0, retry_requested=?, last_error=NULL, attempts=0
+    WHERE id=COALESCE(?, (SELECT id FROM instagram_posts WHERE ${available} ORDER BY publish_at,id LIMIT 1))
+    AND ${available}
+    AND (SELECT lease_until FROM instagram_publisher WHERE id=1)<=? RETURNING id`)
+    .bind(now, id ?? null, at, at, now).first();
+  if (!updated) throw new InstagramScheduleError("There is no due post available to retry, or the publisher is busy.", 409);
+}

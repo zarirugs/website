@@ -15,19 +15,13 @@ npx wrangler r2 bucket create zari-media --location apac
 
 Both the storefront and this portal declare the same `ZARI_MEDIA` bucket binding. The deployment workflow applies `0005_site_media_library.sql` automatically.
 
-## Instagram publishing retries
+## Instagram publishing
 
-Create a private GitHub App in the account that owns `zarirugs/website`. Give it repository **Actions: Read and write**, turn off webhooks, and install it on `zarirugs/website` only. Record the app ID and installation ID, and generate a private key. The portal uses the key to obtain short-lived GitHub installation tokens.
+The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Schedule a post**, **Reschedule**, and **Retry publish** in ZARI Operations. The Worker enforces the live feed cap and one post per India calendar day.
 
-On the `zari-admin` Worker, set the encrypted secret `GITHUB_INSTAGRAM_DISPATCH_APP` to a JSON object with string fields `appId`, `installationId`, and `privateKey` (the complete PEM). From `admin-portal/`, the following command encodes the key without printing it. Replace the example IDs and file path.
+The first deployment imports GitHub's historical queue and publication receipts with the Cloudflare publisher disabled. When the GitHub publishing workflow has been retired and the Cloudflare Worker has checked the Instagram account, the admin deployment enables the Cloudflare schedule. Deployments keep the publisher's existing secrets. The Worker renews the Instagram token before expiry and stores the replacement encrypted in D1.
 
-```sh
-jq -cn --arg appId '123' --arg installationId '456' --rawfile privateKey '/path/to/github-app.pem' \
-  '{appId:$appId, installationId:$installationId, privateKey:$privateKey}' | \
-  npx wrangler secret put GITHUB_INSTAGRAM_DISPATCH_APP --config wrangler.jsonc
-```
-
-In **Instagram** in the portal, use **Check connection** to verify the integration. **Retry publish** submits an eligible post to the existing GitHub workflow, which applies its publishing policy.
+If Meta revokes the token, replace the **INSTAGRAM_ACCESS_TOKEN** secret on `zari-instagram-publisher` in Cloudflare. The Worker detects the change and checks the replacement automatically.
 
 ## Local preview
 

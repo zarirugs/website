@@ -1,95 +1,107 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync, verify } from "node:crypto";
 import test from "node:test";
 import { fixture } from "./fixture.mjs";
+import { tick } from "../instagram-worker/index.mjs";
 
-function request(body, origin = "https://admin.zarirugs.com") {
-  return new Request("https://admin.zarirugs.com/api/instagram/publish", {
+const origin = "https://admin.zarirugs.com";
+function request(body, from = origin) {
+  return new Request(origin + "/api/instagram/publish", {
     method: "POST",
-    headers: { Origin: origin, "Content-Type": "application/json" },
+    headers: { Origin: from, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 }
 
-test("Instagram retry requires an admin session, a same-origin request and an eligible post", async () => {
-  const calls = [];
-  let configured = true;
-  const setup = fixture({
-    "@/lib/server/instagram": {
-      getInstagramDashboard: async ({ refresh }) => {
-        assert.equal(refresh, true);
-        return { posts: [
-          { id: "missed-reel", label: "Overdue" },
-          { id: "future-reel", label: "Scheduled" },
-          { id: "done-reel", label: "Published" },
-          { id: "unverified-reel", label: "Unverified" },
-        ] };
-      },
-      isRetryableInstagramPost: (value) => value === "Overdue",
+const setup = () => fixture({
+  "server-only": {},
+  "../../instagram-worker/calendar.mjs": {
+    categoryLimit: 2, weeklyLimit: 4,
+    indiaDay: (value) => new Date(Date.parse(value) + 19800000).toISOString().slice(0, 10),
+    indiaWeek: (value) => {
+      const date = new Date(Date.parse(value) + 19800000);
+      date.setUTCHours(0, 0, 0, 0);
+      date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+      const start = +date - 19800000;
+      return { start, end: start + 604800000 };
     },
-    "@/lib/server/instagram-dispatch": {
-      getInstagramDispatchApp: async () => configured ? {} : null,
-      dispatchInstagram: async (_app, id) => {
-        calls.push(id);
-        return 123;
-      },
-    },
-  });
-  const { POST } = setup.route("instagram/publish");
-  const retry = (postId, origin) => POST(request({ action: "retry", postId }, origin));
-  assert.equal((await retry("missed-reel", "https://example.com")).status, 403);
-  assert.equal((await retry("future-reel")).status, 409);
-  assert.equal((await retry("done-reel")).status, 409);
-  assert.equal((await retry("unverified-reel")).status, 503);
-  assert.equal((await retry("missing-reel")).status, 404);
-  assert.equal((await retry("branch/reel")).status, 400);
-  configured = false;
-  assert.equal((await retry("missed-reel")).status, 503);
-  configured = true;
-  assert.deepEqual(calls, []);
-  const result = await retry("missed-reel");
-  assert.equal(result.status, 202);
-  assert.deepEqual(await result.json(), { runId: 123 });
-  assert.equal((await POST(request({ action: "check" }))).status, 202);
-  assert.deepEqual(calls, ["missed-reel", null]);
-  setup.deny();
-  assert.equal((await retry("missed-reel")).status, 401);
+  },
 });
 
-test("dispatch signs a short-lived JWT and sends only the selected post to main", async (t) => {
-  const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const app = {
-    appId: "123",
-    installationId: "456",
-    privateKey: privateKey.export({ format: "pem", type: "pkcs1" }),
+function addPost(sqlite, id, state, publishAt = "2026-11-29T11:00:00.000Z") {
+  sqlite.prepare(`INSERT INTO instagram_posts(id,title,caption,media_url,media_type,category,publish_at,state)
+    VALUES (?,?,'Caption','https://zarirugs.com/marketing/instagram/fixture.mp4','REELS','education',?,?)`)
+    .run(id, id, publishAt, state);
+}
+
+test("the portal accepts retries for due posts and guards admin and future-post access", async () => {
+  const { sqlite, route, deny } = setup();
+  const { POST } = route("instagram/publish");
+  addPost(sqlite, "late-reel", "failed", "2025-01-01T00:00:00.000Z");
+  addPost(sqlite, "future-reel", "scheduled", "2099-11-30T14:00:00.000Z");
+  const tryPost = (postId, from) => POST(request({ action: "retry", postId }, from));
+  assert.equal((await tryPost("late-reel", "https://example.com")).status, 403);
+  assert.equal((await tryPost("late-reel")).status, 503);
+  sqlite.exec("UPDATE instagram_publisher SET enabled=1");
+  assert.equal((await tryPost("future-reel")).status, 409);
+  assert.equal((await tryPost("late-reel")).status, 202);
+  assert.equal(sqlite.prepare("SELECT state FROM instagram_posts WHERE id='late-reel'").get().state, "scheduled");
+  assert.equal((await POST(request({ action: "check" }))).status, 202);
+  deny();
+  assert.equal((await tryPost("late-reel")).status, 401);
+});
+
+test("the portal saves an approved IST slot and rejects a second post on that day", async () => {
+  const { sqlite, route } = setup();
+  sqlite.exec("UPDATE instagram_publisher SET enabled=1");
+  const { POST } = route("instagram/publish");
+  const body = {
+    action: "schedule", title: "A new Reel", caption: "Test caption",
+    mediaUrl: "https://zarirugs.com/marketing/instagram/fixture.mp4",
+    mediaType: "REELS", category: "education", publishAt: "2098-11-30T19:30",
   };
-  const setup = fixture({
-    "server-only": {},
-    "@opennextjs/cloudflare": {
-      getCloudflareContext: async () => ({ env: { GITHUB_INSTAGRAM_DISPATCH_APP: JSON.stringify(app) } }),
-    },
+  assert.equal((await POST(request(body))).status, 202);
+  const post = sqlite.prepare("SELECT * FROM instagram_posts").get();
+  assert.equal(post.publish_at, "2098-11-30T14:00:00.000Z");
+  assert.equal(post.approved_by, "test-admin");
+  assert.equal((await POST(request({ ...body, title: "Another Reel" }))).status, 409);
+  assert.equal((await POST(request({ ...body, mediaUrl: "https://example.com/reel.mp4" }))).status, 400);
+});
+
+test("the Cloudflare tick saves the Meta container and publishes it once", async (t) => {
+  const { sqlite, database } = fixture();
+  let creates = 0;
+  let publishes = 0;
+  const env = { ZARI_DB: database, INSTAGRAM_ACCOUNT_ID: "123", INSTAGRAM_ACCESS_TOKEN: "fixture-token" };
+  t.mock.method(globalThis, "fetch", async (raw, options) => {
+    const url = new URL(raw);
+    if (url.hostname === "zarirugs.com") return new Response(null, { headers: { "content-type": "video/mp4" } });
+    if (url.pathname.endsWith("/me")) return Response.json({ id: "123", username: "zarirugs" });
+    if (url.pathname.endsWith("/media") && options.method === "GET") return Response.json({ data: [] });
+    if (url.pathname.endsWith("/media")) {
+      creates += 1;
+      return Response.json({ id: "456" });
+    }
+    if (url.pathname.endsWith("/456")) return Response.json({ status_code: "FINISHED" });
+    if (url.pathname.endsWith("/media_publish")) {
+      publishes += 1;
+      assert.ok(sqlite.prepare("SELECT publish_requested_at FROM instagram_posts").get().publish_requested_at);
+      return Response.json({ id: "789" });
+    }
+    throw new Error("Unexpected request");
   });
-  const { dispatchInstagram, getInstagramDispatchApp } = setup.server("instagram-dispatch");
-  assert.deepEqual(await getInstagramDispatchApp(), app);
-  const calls = [];
-  t.mock.method(globalThis, "fetch", async (url, init) => {
-    calls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
-    return url.includes("/access_tokens")
-      ? Response.json({ token: "fixture-token" }, { status: 201 })
-      : Response.json({ workflow_run_id: 9876 });
-  });
-  assert.equal(await dispatchInstagram(app, "missed-reel"), 9876);
-  const [access, dispatch] = calls;
-  assert.equal(access.url, "https://api.github.com/app/installations/456/access_tokens");
-  assert.deepEqual(access.body, { repositories: ["website"], permissions: { actions: "write" } });
-  const [header, payload, signature] = access.headers.authorization.slice(7).split(".");
-  assert.equal(verify("RSA-SHA256", Buffer.from(`${header}.${payload}`), publicKey, Buffer.from(signature, "base64url")), true);
-  const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-  assert.equal(claims.iss, "123");
-  assert.ok(claims.exp - claims.iat < 600);
-  assert.equal(dispatch.url, "https://api.github.com/repos/zarirugs/website/actions/workflows/instagram-publish.yml/dispatches");
-  assert.equal(dispatch.headers.authorization, "Bearer fixture-token");
-  assert.deepEqual(dispatch.body, { ref: "main", inputs: { connection_only: false, post_id: "missed-reel" } });
-  await dispatchInstagram(app, null);
-  assert.deepEqual(calls.at(-1).body, { ref: "main", inputs: { connection_only: true } });
+  addPost(sqlite, "fixture-reel", "scheduled", "2025-01-01T00:00:00.000Z");
+  await tick(env);
+  assert.equal(sqlite.prepare("SELECT connection FROM instagram_publisher").get().connection, "connected");
+  assert.equal(creates, 0);
+  sqlite.exec("UPDATE instagram_publisher SET enabled=1");
+  await Promise.all([tick(env), tick(env)]);
+  assert.equal(creates, 1);
+  assert.equal(publishes, 0);
+  assert.equal(sqlite.prepare("SELECT container_id FROM instagram_posts").get().container_id, "456");
+  sqlite.exec("UPDATE instagram_posts SET next_attempt=0");
+  await Promise.all([tick(env), tick(env)]);
+  assert.equal(creates, 1);
+  assert.equal(publishes, 1);
+  assert.deepEqual({ ...sqlite.prepare("SELECT state,media_id FROM instagram_posts").get() },
+    { state: "published", media_id: "789" });
 });
