@@ -166,6 +166,9 @@ export default async function InstagramPage({ searchParams }: {
       {dashboard.runs && (
         <section className={styles.activity} aria-labelledby="activity-heading">
           <div className={styles.sectionHeading}><h2 id="activity-heading">Recent workflow runs</h2></div>
+          {dashboard.savedRunsReason && (
+            <p className={styles.note}>Showing saved workflow history. {dashboard.savedRunsReason}</p>
+          )}
           <ul className={styles.runs}>
             {dashboard.runs.map((run) => {
               const result = run.conclusion ?? run.status;

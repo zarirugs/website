@@ -29,6 +29,8 @@ interface PublisherStatus {
   connection?: RecordedStatus;
   queue?: RecordedStatus;
   posts: Record<string, RecordedStatus>;
+  runs?: WorkflowRun[];
+  publishedIds?: string[];
 }
 
 interface WorkflowRun {
@@ -39,12 +41,17 @@ interface WorkflowRun {
   created_at: string;
 }
 
+class GitHubReadError extends Error {}
+
 async function readJson<T>(url: string): Promise<T> {
   const response = await fetch(url, {
     headers: { accept: "application/json", "user-agent": "ZARI-Operations" },
     signal: AbortSignal.timeout(6000),
   });
-  if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}`);
+  if (response.status === 429 || (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0")) {
+    throw new GitHubReadError("GitHub’s API rate limit was reached.");
+  }
+  if (!response.ok) throw new GitHubReadError(`GitHub returned HTTP ${response.status}.`);
   return response.json() as Promise<T>;
 }
 
@@ -56,16 +63,26 @@ async function loadSources() {
     readJson<PublisherStatus>(`${raw}/instagram-publisher-status/status.json`),
     readJson<{ workflow_runs: WorkflowRun[] }>(`${api}/actions/workflows/instagram-publish.yml/runs?branch=main&per_page=12`),
   ]);
+  const snapshot = status.status === "fulfilled" ? status.value : null;
+  const liveRuns = workflow.status === "fulfilled" ? workflow.value.workflow_runs : null;
   return {
     queue: queue.status === "fulfilled" ? queue.value.posts : null,
     effectiveFrom: policy.status === "fulfilled" ? policy.value.effectiveFrom : null,
     receipts: receipts.status === "fulfilled"
       ? new Set(receipts.value.map(({ ref }) => ref.slice(receiptPrefix.length)))
-      : null,
-    status: status.status === "fulfilled" ? status.value : null,
-    runs: workflow.status === "fulfilled" ? workflow.value.workflow_runs : null,
+      : snapshot?.publishedIds ? new Set(snapshot.publishedIds) : null,
+    status: snapshot,
+    runs: liveRuns ?? snapshot?.runs ?? null,
+    savedRunsReason: !liveRuns && snapshot?.runs ? historyReadFailure(workflow) : null,
     checkedAt: new Date().toISOString(),
   };
+}
+
+function historyReadFailure(result: PromiseSettledResult<unknown>) {
+  if (result.status === "rejected" && result.reason instanceof GitHubReadError) {
+    return result.reason.message;
+  }
+  return "GitHub did not respond with live history.";
 }
 
 let cached: { expires: number; sources: Awaited<ReturnType<typeof loadSources>> } | undefined;
@@ -115,6 +132,7 @@ export async function getInstagramDashboard({ refresh = false } = {}) {
   return {
     posts: posts ?? null,
     runs: sources.runs,
+    savedRunsReason: sources.savedRunsReason,
     checkedAt: sources.checkedAt,
     connection: sources.status?.connection,
     queueIssue: sources.status?.queue,
