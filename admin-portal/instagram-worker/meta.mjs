@@ -17,9 +17,9 @@ export async function requestMeta(env, token, path, fields, data) {
   return decodeResponse(await fetch(url, {
     method: data ? "POST" : "GET",
     headers: { Authorization: `Bearer ${token}` },
-    body: data ? new URLSearchParams(data) : undefined,
+    body: data ? new URLSearchParams({ ...data, access_token: token }) : undefined,
     signal: AbortSignal.timeout(12000),
-    redirect: "error",
+    redirect: "manual",
   }));
 }
 
@@ -53,7 +53,7 @@ export async function renewToken(env, token, now) {
   url.searchParams.set("grant_type", "ig_refresh_token");
   url.searchParams.set("access_token", token);
   const { access_token: updated, expires_in: lifetime } = await decodeResponse(
-    await fetch(url, { signal: AbortSignal.timeout(12000), redirect: "error" }),
+    await fetch(url, { signal: AbortSignal.timeout(12000), redirect: "manual" }),
   );
   if (typeof updated !== "string" || !updated || !Number.isFinite(lifetime) || lifetime <= 0) {
     throw new MetaError("Instagram did not return a usable renewed token.");
@@ -69,7 +69,7 @@ export async function renewToken(env, token, now) {
 
 export async function checkAccount(env, token) {
   if (!env.INSTAGRAM_ACCOUNT_ID || !token) throw new MetaError("Instagram credentials are missing.", { authentication: true });
-  const result = await requestMeta(env, token, "me", { fields: "id,username" });
+  const result = await requestMeta(env, token, "me", { fields: "id,username", access_token: token });
   if (String(result.id) !== env.INSTAGRAM_ACCOUNT_ID || result.username?.toLowerCase() !== "zarirugs") {
     throw new MetaError("The access token belongs to a different Instagram account.", { authentication: true });
   }
@@ -109,7 +109,7 @@ export async function verifyMedia(post) {
   const response = await fetch(post.media_url, {
     method: post.media_sha256 ? "GET" : "HEAD",
     signal: AbortSignal.timeout(18000),
-    redirect: "error",
+    redirect: "manual",
   });
   const type = response.headers.get("content-type")?.split(";")[0];
   const expected = post.media_type === "REELS" ? "video/mp4" : "image/jpeg";

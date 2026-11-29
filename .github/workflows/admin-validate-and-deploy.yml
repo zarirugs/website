@@ -94,10 +94,15 @@ jobs:
         run: |
           config=admin-portal/instagram-worker/wrangler.jsonc
           git fetch --tags origin refs/heads/main:refs/remotes/origin/main
-          node admin-portal/instagram-worker/import-queue.mjs "$RUNNER_TEMP/instagram-import.sql"
-          node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" --file "$RUNNER_TEMP/instagram-import.sql"
+          state=$(node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" --json --command "SELECT enabled FROM instagram_publisher WHERE id=1;")
+          if jq -e '.[0].results[0].enabled == 0' <<<"$state" >/dev/null; then
+            node admin-portal/instagram-worker/import-queue.mjs "$RUNNER_TEMP/instagram-import.sql"
+            node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" --file "$RUNNER_TEMP/instagram-import.sql"
+          fi
           node_modules/.bin/wrangler deploy --config "$config"
           node admin-portal/instagram-worker/seed-secrets.mjs
+          node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" \
+            --command "UPDATE instagram_publisher SET check_requested=1,refresh_at=CASE WHEN expires_at IS NULL THEN unixepoch()*1000+172800000 ELSE refresh_at END WHERE id=1 AND enabled=0 AND connection<>'connected';"
           if git show origin/main:.github/workflows/instagram-publish.yml | grep -q 'Cloudflare publisher is authoritative'; then
             node_modules/.bin/wrangler d1 execute zari-orders --remote --config "$config" \
               --command "UPDATE instagram_publisher SET enabled=1 WHERE id=1 AND connection='connected'; SELECT enabled,connection,last_tick FROM instagram_publisher WHERE id=1;"

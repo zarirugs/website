@@ -73,6 +73,7 @@ test("the Cloudflare tick saves the Meta container and publishes it once", async
   let publishes = 0;
   const env = { ZARI_DB: database, INSTAGRAM_ACCOUNT_ID: "123", INSTAGRAM_ACCESS_TOKEN: "fixture-token" };
   t.mock.method(globalThis, "fetch", async (raw, options) => {
+    assert.equal(options.redirect, "manual");
     const url = new URL(raw);
     if (url.hostname === "zarirugs.com") return new Response(null, { headers: { "content-type": "video/mp4" } });
     if (url.pathname.endsWith("/me")) return Response.json({ id: "123", username: "zarirugs" });
