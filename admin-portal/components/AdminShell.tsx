@@ -9,7 +9,7 @@ import { requestJson } from "@/lib/client/api";
 import { Feedback, useFeedback } from "./Feedback";
 import styles from "./shell.module.css";
 
-export type WorkspaceView = "overview" | "categories" | "media" | "orders" | "instagram";
+export type WorkspaceView = "overview" | "categories" | "media" | "orders";
 const navigation = [
   ["overview", "Overview", "01"],
   ["categories", "Collections", "02"],
@@ -24,7 +24,7 @@ export default function AdminShell({
   children,
 }: {
   admin: AuthenticatedAdmin;
-  active: WorkspaceView;
+  active: WorkspaceView | "instagram";
   children: ReactNode;
 }) {
   const router = useRouter();
