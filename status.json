@@ -1,5 +1,12 @@
 {
-  "posts": {},
+  "posts": {
+    "2026-11-24-dusty-blue-room": {
+      "status": "published",
+      "publishAt": "2026-11-27T14:00:00.000Z",
+      "timestamp": "2026-11-29T16:11:29.911Z",
+      "runId": "46282488742"
+    }
+  },
   "connection": {
     "status": "connected",
     "timestamp": "2026-11-29T12:29:54.290Z",
