@@ -43,6 +43,10 @@ export function schedulePost(queue, candidate, history, now, approvalText) {
 }
 
 function main() {
+  const workflow = fs.readFileSync(new URL("../../.github/workflows/instagram-publish.yml", import.meta.url), "utf8");
+  if (workflow.includes("Cloudflare publisher is authoritative")) {
+    throw new Error("Schedule approved Instagram media in ZARI Operations at https://zarirugs.com/admin/instagram.");
+  }
   const args = process.argv.slice(2);
   const argument = (name) => args[args.indexOf(name) + 1];
   if (!args.includes("--post") || !args.includes("--approval")) {

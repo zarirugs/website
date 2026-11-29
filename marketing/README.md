@@ -1,5 +1,7 @@
 # ZARI pre-launch marketing
 
+The live Instagram schedule and publishing controls are in [ZARI Operations](https://zarirugs.com/admin/instagram). The repository queue and publication workflow document the previous setup.
+
 This directory is the operating system for growing `@zarirugs` before products launch.
 
 ## Goal
