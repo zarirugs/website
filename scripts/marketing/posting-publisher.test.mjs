@@ -50,7 +50,12 @@ globalThis.fetch = async (input, options = {}) => {
     });
   }
   let body;
-  if (url.pathname.endsWith("/me")) body = { id: "test-account", username: "fixture", account_type: "BUSINESS" };
+  if (url.pathname.endsWith("/me")) {
+    if (fixture.expired) return Response.json({ error: {
+      message: "Session has expired. Provider details contain fixture-only.",
+    } }, { status: 400 });
+    body = { id: "test-account", username: "fixture", account_type: "BUSINESS" };
+  }
   else if (url.pathname.endsWith("/test-account/media") && method === "GET") body = { data: fixture.feed || [] };
   else if (url.pathname.endsWith("/test-account/media") && method === "POST") body = { id: "container123" };
   else if (url.pathname.endsWith("/container123")) body = { status_code: fixture.saved ? "PUBLISHED" : "FINISHED" };
@@ -77,13 +82,16 @@ function runPublisher(scenario = {}, extraEnv = {}) {
       cwd: directory, encoding: "utf8", timeout: 10_000,
       env: {
         PATH: process.env.PATH, INSTAGRAM_ACCOUNT_ID: "test-account", INSTAGRAM_ACCESS_TOKEN: "fixture-only",
+        PUBLISHER_OUTCOME_FILE: "outcome.json", GITHUB_RUN_ID: "123456",
         ZARI_TEST_SCENARIO: JSON.stringify({ post: candidate, media: [...media], ...scenario }), ...extraEnv,
       },
     });
     const logPath = path.join(directory, "calls.jsonl");
     const calls = fs.existsSync(logPath)
       ? fs.readFileSync(logPath, "utf8").trim().split("\n").map((line) => JSON.parse(line)) : [];
-    return { ...result, calls };
+    const outcomePath = path.join(directory, "outcome.json");
+    const outcome = fs.existsSync(outcomePath) ? JSON.parse(fs.readFileSync(outcomePath, "utf8")) : null;
+    return { ...result, calls, outcome };
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -154,4 +162,24 @@ test("connection checks read the account and feed without creating or publishing
   assert.match(result.stdout, /connection check completed without publishing/);
   assert.equal(result.calls.some(isCreate), false);
   assert.equal(result.calls.some(isPublish), false);
+});
+
+test("expired credentials produce a safe post failure and connection error for the portal", () => {
+  const result = runPublisher({ expired: true });
+  assert.notEqual(result.status, 0);
+  assert.equal(result.outcome.post.id, candidate.id);
+  assert.equal(result.outcome.post.publishAt, candidate.publishAt);
+  assert.equal(result.outcome.post.status, "failed");
+  assert.equal(result.outcome.connection.status, "failed");
+  assert.match(result.outcome.connection.message, /access token expired/);
+  assert.equal(result.outcome.runId, "123456");
+  assert.doesNotMatch(JSON.stringify(result.outcome), /fixture-only|exact caption/);
+  assert.equal(result.calls.some(isCreate), false);
+});
+
+test("a credential failure in a connection-only run is never attributed to a post", () => {
+  const result = runPublisher({ expired: true }, { CONNECTION_ONLY: "true" });
+  assert.notEqual(result.status, 0);
+  assert.equal(result.outcome.connection.status, "failed");
+  assert.equal(result.outcome.post, undefined);
 });

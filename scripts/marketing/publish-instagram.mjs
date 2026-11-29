@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import process from "node:process";
+import { writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { readAndValidateQueue } from "./validate-queue.mjs";
 import { policy, publicationHistory, selectDuePost, publishingLimitReason, weekBounds } from "./posting-schedule.mjs";
@@ -147,83 +148,143 @@ function markPublished(post, mediaId, containerId) {
   }));
 }
 
-const accountId = process.env.INSTAGRAM_ACCOUNT_ID;
-const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
+let post;
+let connection;
+let stage = "queue";
 
-if (connectionOnly) {
+function writeOutcome(status, message) {
+  if (!process.env.PUBLISHER_OUTCOME_FILE) return;
+  if (!post && !connection && status !== "failed") return;
+  writeFileSync(process.env.PUBLISHER_OUTCOME_FILE, JSON.stringify({
+    timestamp: new Date().toISOString(),
+    runId: process.env.GITHUB_RUN_ID,
+    connection,
+    post: post && { id: post.id, status, message, publishAt: post.publishAt },
+    queueIssue: stage === "queue" && status === "failed" ? message : null,
+  }));
+}
+
+function failureMessage(error) {
+  if (/session has expired|access token has expired/i.test(String(error?.message ?? error))) {
+    return "The Instagram access token expired. Replace INSTAGRAM_ACCESS_TOKEN in GitHub Actions.";
+  }
+  return {
+    queue: "The publisher could not read the queue or select the requested post.",
+    credentials: "The Instagram account ID or access token is missing from GitHub Actions.",
+    connection: "Instagram rejected the connection. Check the account ID, access token and permissions.",
+    feed: "Instagram did not return the feed history. Check the token permissions and the workflow log.",
+    media: "The approved media is unavailable on zarirugs.com or does not match the approved file.",
+    container: "Instagram could not prepare the media. See the workflow log for the container error.",
+    publish: "Instagram rejected the publish request. See the workflow log for details.",
+    receipt: "The publisher could not save the publication receipt. Check the workflow log before retrying.",
+  }[stage];
+}
+
+async function checkConnection(accountId, accessToken) {
+  stage = "credentials";
   if (!accountId || !accessToken) {
     throw new Error("INSTAGRAM_ACCOUNT_ID and INSTAGRAM_ACCESS_TOKEN are required");
   }
+  stage = "connection";
   await verifyConnection(accountId, accessToken);
-  const history = await recentFeedHistory(accountId, accessToken);
-  console.log(`Live feed posts this India week: ${history.filter((item) => Date.parse(item.publishedAt) >= weekBounds(new Date().toISOString()).start).length}/${policy.weeklyLimit}.`);
-  console.log("Instagram connection check completed without publishing content.");
-  process.exit(0);
+  connection = { status: "connected" };
 }
 
-const posts = readAndValidateQueue();
-const post = selectPost(posts);
+async function run() {
+  const accountId = process.env.INSTAGRAM_ACCOUNT_ID;
+  const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
 
-if (!post) {
-  console.log("No approved Instagram post is due within the current scheduling policy.");
-  console.log(`Older unpublished entries before ${policy.effectiveFrom} require rescheduling.`);
-  process.exit(0);
-}
-
-if (dryRun) {
-  console.log(`Next publishable post: ${post.id} (${post.publishAt})`);
-  process.exit(0);
-}
-
-if (!accountId || !accessToken) {
-  throw new Error("INSTAGRAM_ACCOUNT_ID and INSTAGRAM_ACCESS_TOKEN are required");
-}
-
-await verifyConnection(accountId, accessToken);
-const liveHistory = await recentFeedHistory(accountId, accessToken);
-const limitReason = publishingLimitReason(liveHistory, new Date().toISOString());
-if (limitReason) {
-  console.log(limitReason);
-  process.exit(0);
-}
-await verifyMedia(post);
-
-const createBody = {
-  access_token: accessToken,
-  caption: post.caption,
-};
-
-if (post.mediaType === "REELS") {
-  createBody.media_type = "REELS";
-  createBody.video_url = post.mediaUrl;
-  createBody.share_to_feed = "true";
-} else {
-  createBody.image_url = post.mediaUrl;
-}
-
-let container = savedContainer(post);
-if (container && (container.mediaUrl !== post.mediaUrl || container.caption !== post.caption ||
-    container.mediaSha256 !== (post.mediaSha256 ?? null))) {
-  throw new Error("A publication attempt already exists for different content under this ID.");
-}
-if (!container) {
-  container = await graphRequest(`${accountId}/media`, createBody);
-  saveContainer(post, container);
-}
-const state = await waitForContainer(container.id, accessToken);
-if (state === "PUBLISHED") {
-  markPublished(post, null, container.id);
-  console.log(`Recovered the completed publication of ${post.id}.`);
-} else {
-  const finalLimit = publishingLimitReason(await recentFeedHistory(accountId, accessToken), new Date().toISOString());
-  if (finalLimit) {
-    console.log(finalLimit);
-    process.exit(0);
+  if (connectionOnly) {
+    await checkConnection(accountId, accessToken);
+    stage = "feed";
+    const history = await recentFeedHistory(accountId, accessToken);
+    console.log(`Live feed posts this India week: ${history.filter((item) => Date.parse(item.publishedAt) >= weekBounds(new Date().toISOString()).start).length}/${policy.weeklyLimit}.`);
+    console.log("Instagram connection check completed without publishing content.");
+    writeOutcome("checked");
+    return;
   }
-  const published = await graphRequest(`${accountId}/media_publish`, {
+
+  const posts = readAndValidateQueue();
+  post = selectPost(posts);
+
+  if (!post) {
+    console.log("No approved Instagram post is due within the current scheduling policy.");
+    console.log(`Older unpublished entries before ${policy.effectiveFrom} require rescheduling.`);
+    return;
+  }
+
+  if (dryRun) {
+    console.log(`Next publishable post: ${post.id} (${post.publishAt})`);
+    return;
+  }
+
+  await checkConnection(accountId, accessToken);
+  stage = "feed";
+  const liveHistory = await recentFeedHistory(accountId, accessToken);
+  const limitReason = publishingLimitReason(liveHistory, new Date().toISOString());
+  if (limitReason) {
+    console.log(limitReason);
+    writeOutcome("deferred", limitReason);
+    return;
+  }
+  stage = "media";
+  await verifyMedia(post);
+
+  const createBody = {
     access_token: accessToken,
-    creation_id: container.id,
-  });
-  markPublished(post, published.id, container.id);
-  console.log(`Published ${post.id} successfully as Instagram media ${published.id}.`);
+    caption: post.caption,
+  };
+
+  if (post.mediaType === "REELS") {
+    createBody.media_type = "REELS";
+    createBody.video_url = post.mediaUrl;
+    createBody.share_to_feed = "true";
+  } else {
+    createBody.image_url = post.mediaUrl;
+  }
+
+  stage = "container";
+  let container = savedContainer(post);
+  if (container && (container.mediaUrl !== post.mediaUrl || container.caption !== post.caption ||
+      container.mediaSha256 !== (post.mediaSha256 ?? null))) {
+    throw new Error("A publication attempt already exists for different content under this ID.");
+  }
+  if (!container) {
+    container = await graphRequest(`${accountId}/media`, createBody);
+    saveContainer(post, container);
+  }
+  const state = await waitForContainer(container.id, accessToken);
+  if (state === "PUBLISHED") {
+    stage = "receipt";
+    markPublished(post, null, container.id);
+    console.log(`Recovered the completed publication of ${post.id}.`);
+  } else {
+    stage = "feed";
+    const finalLimit = publishingLimitReason(await recentFeedHistory(accountId, accessToken), new Date().toISOString());
+    if (finalLimit) {
+      console.log(finalLimit);
+      writeOutcome("deferred", finalLimit);
+      return;
+    }
+    stage = "publish";
+    const published = await graphRequest(`${accountId}/media_publish`, {
+      access_token: accessToken,
+      creation_id: container.id,
+    });
+    stage = "receipt";
+    markPublished(post, published.id, container.id);
+    console.log(`Published ${post.id} successfully as Instagram media ${published.id}.`);
+  }
+  writeOutcome("published");
+}
+
+try {
+  await run();
+} catch (error) {
+  const message = failureMessage(error);
+  if (["credentials", "connection", "feed"].includes(stage)) {
+    connection = { status: "failed", message };
+  }
+  writeOutcome("failed", message);
+  throw error;
 }
