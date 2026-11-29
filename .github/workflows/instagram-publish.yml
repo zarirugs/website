@@ -26,6 +26,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -62,4 +63,6 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PUBLISHER_OUTCOME_FILE: ${{ runner.temp }}/instagram-publisher-outcome.json
+          PUBLISHER_HISTORY_TOKEN: ${{ github.token }}
+          PUBLISHER_RUN_CONCLUSION: ${{ job.status }}
         run: node scripts/marketing/save-publisher-outcome.mjs
