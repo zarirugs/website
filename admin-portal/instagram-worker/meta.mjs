@@ -106,8 +106,9 @@ export async function publishingLimit(env, token, nowIso) {
 }
 
 export async function verifyMedia(post) {
+  const hashRequired = post.media_sha256 && !post.media_etag;
   const response = await fetch(post.media_url, {
-    method: post.media_sha256 ? "GET" : "HEAD",
+    method: hashRequired ? "GET" : "HEAD",
     signal: AbortSignal.timeout(18000),
     redirect: "manual",
   });
@@ -117,7 +118,10 @@ export async function verifyMedia(post) {
     await response.body?.cancel();
     throw new MetaError(`The approved media is unavailable or is not served as ${expected}.`);
   }
-  if (!post.media_sha256) return;
+  if (post.media_etag && response.headers.get("etag") !== post.media_etag) {
+    throw new MetaError("The public media differs from the approved file.");
+  }
+  if (!hashRequired) return;
   const hash = createHash("sha256");
   let size = 0;
   for await (const chunk of response.body) {

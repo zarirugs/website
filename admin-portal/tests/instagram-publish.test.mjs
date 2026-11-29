@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fixture } from "./fixture.mjs";
 import { tick } from "../instagram-worker/index.mjs";
+import { verifyMedia } from "../instagram-worker/meta.mjs";
 
 const origin = "https://admin.zarirugs.com";
 function request(body, from = origin) {
@@ -105,4 +106,20 @@ test("the Cloudflare tick saves the Meta container and publishes it once", async
   assert.equal(publishes, 1);
   assert.deepEqual({ ...sqlite.prepare("SELECT state,media_id FROM instagram_posts").get() },
     { state: "published", media_id: "789" });
+});
+
+
+test("the Worker verifies imported media with its approved ETag", async (t) => {
+  let etag = '"approved"';
+  t.mock.method(globalThis, "fetch", async (_url, { method }) => {
+    assert.equal(method, "HEAD");
+    return new Response(null, { headers: { "content-type": "video/mp4", etag } });
+  });
+  const post = {
+    media_type: "REELS", media_url: "https://zarirugs.com/marketing/instagram/fixture.mp4",
+    media_sha256: "verified-in-ci", media_etag: '"approved"',
+  };
+  await verifyMedia(post);
+  etag = '"changed"';
+  await assert.rejects(verifyMedia(post), /differs from the approved file/);
 });
