@@ -70,9 +70,9 @@ async function loadSources() {
 
 let cached: { expires: number; sources: Awaited<ReturnType<typeof loadSources>> } | undefined;
 
-async function getSources() {
+async function getSources(refresh: boolean) {
   // Cache resolved values within a Worker instance. Each request owns its network I/O.
-  if (cached && cached.expires > Date.now()) return cached.sources;
+  if (!refresh && cached && cached.expires > Date.now()) return cached.sources;
   const sources = await loadSources();
   cached = { expires: Date.now() + 60_000, sources };
   return sources;
@@ -96,8 +96,12 @@ function getPostStatus(
   return "Overdue";
 }
 
-export async function getInstagramDashboard() {
-  const sources = await getSources();
+export function isRetryableInstagramPost(status: PostStatus) {
+  return status === "Failed" || status === "Overdue" || status === "Deferred";
+}
+
+export async function getInstagramDashboard({ refresh = false } = {}) {
+  const sources = await getSources(refresh);
   const now = Date.now();
   const posts = sources.queue?.map((post) => {
     const record = sources.status?.posts?.[post.id];
@@ -114,7 +118,6 @@ export async function getInstagramDashboard() {
     checkedAt: sources.checkedAt,
     connection: sources.status?.connection,
     queueIssue: sources.status?.queue,
-    workflowUrl,
     unavailable: [
       !sources.queue && "post queue",
       !sources.effectiveFrom && "scheduling policy",

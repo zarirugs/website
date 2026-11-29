@@ -6,7 +6,9 @@ import AdminShell from "@/components/AdminShell";
 import layout from "@/components/workspace.module.css";
 import { getAuthenticatedAdmin } from "@/lib/server/auth";
 import { getDatabase } from "@/lib/server/database";
-import { getInstagramDashboard, instagramRunUrl, type PostStatus } from "@/lib/server/instagram";
+import { getInstagramDashboard, instagramRunUrl, isRetryableInstagramPost, type PostStatus } from "@/lib/server/instagram";
+import { getInstagramDispatchApp } from "@/lib/server/instagram-dispatch";
+import PublishAction from "./PublishAction";
 import styles from "./instagram.module.css";
 
 export const metadata = { title: "Instagram | ZARI Operations" };
@@ -50,7 +52,7 @@ function matches(post: Post, filter: keyof typeof filters) {
   }
 }
 
-function PostCard({ post }: { post: Post }) {
+function PostCard({ post, canDispatch }: { post: Post; canDispatch: boolean }) {
   const name = post.id.replace(/^\d{4}-\d{2}-\d{2}-/, "").replaceAll("-", " ");
   const hasIssue = attention.has(post.label);
   const attempt = post.attempt;
@@ -88,6 +90,7 @@ function PostCard({ post }: { post: Post }) {
         <p>{post.caption}</p>
       </details>
       {mediaUrl && <a className={styles.media} href={mediaUrl} target="_blank" rel="noreferrer">View media ↗</a>}
+      {canDispatch && isRetryableInstagramPost(post.label) && <PublishAction postId={post.id} />}
     </article>
   );
 }
@@ -102,7 +105,9 @@ export default async function InstagramPage({ searchParams }: {
   );
   if (!admin) redirect("/login?next=instagram");
 
-  const [{ filter }, dashboard] = await Promise.all([searchParams, getInstagramDashboard()]);
+  const [{ filter }, dashboard, dispatchApp] = await Promise.all([
+    searchParams, getInstagramDashboard(), getInstagramDispatchApp(),
+  ]);
   const selected = filter && Object.hasOwn(filters, filter) ? filter as keyof typeof filters : "active";
   const posts = dashboard.posts?.filter((post) => matches(post, selected)).sort((a, b) => {
     const dates = Date.parse(a.publishAt) - Date.parse(b.publishAt);
@@ -116,9 +121,12 @@ export default async function InstagramPage({ searchParams }: {
           <h1>Instagram publishing</h1>
           <p className={layout.intro}>@zarirugs · All times in India Standard Time</p>
         </div>
-        <a className={layout.secondaryButton} href={dashboard.workflowUrl}>View GitHub Actions ↗</a>
+        {dispatchApp && <PublishAction />}
       </header>
 
+      {!dispatchApp && (
+        <p className={styles.notice} role="status">Publishing retries require a GitHub App connection.</p>
+      )}
       {dashboard.unavailable.length > 0 && (
         <p className={styles.notice} role="status">Couldn’t load {dashboard.unavailable.join(", ")} from GitHub. Refresh in a minute to try again.</p>
       )}
@@ -149,7 +157,7 @@ export default async function InstagramPage({ searchParams }: {
               ))}
             </nav>
             {posts?.length ? (
-              <div className={styles.posts}>{posts.map((post) => <PostCard key={post.id} post={post} />)}</div>
+              <div className={styles.posts}>{posts.map((post) => <PostCard key={post.id} post={post} canDispatch={Boolean(dispatchApp)} />)}</div>
             ) : <p className={styles.empty}>No posts in this view.</p>}
           </>
         )}

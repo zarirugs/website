@@ -91,6 +91,7 @@ export function fixture(overrides = {}) {
     sqlite,
     database,
     route: (file) => load(path.join(root, "app/api", file, "route.ts")),
+    server: (name) => load(path.join(root, "lib/server", name + ".ts")),
     deny() {
       authorized = false;
     },

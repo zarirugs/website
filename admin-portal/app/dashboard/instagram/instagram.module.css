@@ -232,3 +232,21 @@
     grid-column: 1 / -1;
   }
 }
+
+.post .publishAction {
+  margin-top: 0.9rem;
+}
+
+.publishAction p {
+  margin: 0.4rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.publishAction a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.publishError {
+  color: var(--danger);
+}

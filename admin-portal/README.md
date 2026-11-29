@@ -15,6 +15,20 @@ npx wrangler r2 bucket create zari-media --location apac
 
 Both the storefront and this portal declare the same `ZARI_MEDIA` bucket binding. The deployment workflow applies `0005_site_media_library.sql` automatically.
 
+## Instagram publishing retries
+
+Create a private GitHub App in the account that owns `zarirugs/website`. Give it repository **Actions: Read and write**, turn off webhooks, and install it on `zarirugs/website` only. Record the app ID and installation ID, and generate a private key. The portal uses the key to obtain short-lived GitHub installation tokens.
+
+On the `zari-admin` Worker, set the encrypted secret `GITHUB_INSTAGRAM_DISPATCH_APP` to a JSON object with string fields `appId`, `installationId`, and `privateKey` (the complete PEM). From `admin-portal/`, the following command encodes the key without printing it. Replace the example IDs and file path.
+
+```sh
+jq -cn --arg appId '123' --arg installationId '456' --rawfile privateKey '/path/to/github-app.pem' \
+  '{appId:$appId, installationId:$installationId, privateKey:$privateKey}' | \
+  npx wrangler secret put GITHUB_INSTAGRAM_DISPATCH_APP --config wrangler.jsonc
+```
+
+In **Instagram** in the portal, use **Check connection** to verify the integration. **Retry publish** submits an eligible post to the existing GitHub workflow, which applies its publishing policy.
+
 ## Local preview
 
 From this directory:
