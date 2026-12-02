@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { D1Database } from "./d1";
-import { categoryLimit, indiaWeek, weeklyLimit } from "../../instagram-worker/calendar.mjs";
+import { indiaWeek, trendLimit, weeklyLimit } from "../../instagram-worker/calendar.mjs";
 import type { PostStatus } from "./instagram";
 
 type State = "scheduled" | "processing" | "failed" | "published" | "native" | "archived" | "deferred";
@@ -92,30 +92,42 @@ function mediaUrl(value: unknown) {
 }
 
 const occupied = "state IN ('scheduled','processing','failed','deferred','native','published')";
-const weekCounts = `SELECT COUNT(*) AS total, COUNT(CASE WHEN category=? THEN 1 END) AS category_total
+export async function getInstagramServiceQueue(database: D1Database, title: string | null) {
+  const { start } = indiaWeek(new Date().toISOString());
+  const posts = await database.prepare(`SELECT id, title, state, category, publish_at AS publishAt,
+    published_at AS publishedAt FROM instagram_posts
+    WHERE ${occupied} AND (COALESCE(published_at,publish_at)>=? OR title=?)
+    ORDER BY COALESCE(published_at,publish_at) DESC`)
+    .bind(new Date(start).toISOString(), title).all<{
+      id: string; title: string; state: State; category: string | null; publishAt: string; publishedAt: string | null;
+    }>();
+  return { weeklyLimit, trendLimit, posts: posts.results };
+}
+
+const weekCounts = `SELECT COUNT(*) AS total, COUNT(CASE WHEN category='trend' THEN 1 END) AS trends
   FROM instagram_posts WHERE ${occupied} AND id<>?
     AND COALESCE(published_at,publish_at)>=? AND COALESCE(published_at,publish_at)<?`;
 const weekCapacityGuard = `EXISTS (SELECT 1 FROM (${weekCounts})
-  WHERE total<${weeklyLimit} AND category_total<${categoryLimit})`;
+  WHERE total<${weeklyLimit} AND (?<>'trend' OR trends<${trendLimit}))`;
 
-function weekValues(id: string, category: string, publishAt: string) {
+function weekValues(id: string, publishAt: string) {
   const { start, end } = indiaWeek(publishAt);
-  return [category, id, new Date(start).toISOString(), new Date(end).toISOString()];
+  return [id, new Date(start).toISOString(), new Date(end).toISOString()];
 }
 
-async function weekCapacityError(database: D1Database, id: string, category: string, publishAt: string) {
-  const counts = await database.prepare(weekCounts).bind(...weekValues(id, category, publishAt))
-    .first<{ total: number; category_total: number }>();
+async function weekCapacityError(database: D1Database, id: string, publishAt: string, category: string) {
+  const counts = await database.prepare(weekCounts).bind(...weekValues(id, publishAt))
+    .first<{ total: number; trends: number }>();
   if (counts && counts.total >= weeklyLimit) {
     return `The selected week already has ${weeklyLimit} posts. Choose a time in another week.`;
   }
-  if (counts && counts.category_total >= categoryLimit) {
-    return `The selected week already has ${categoryLimit} ${category} posts. Choose a time in another week.`;
+  if (category === "trend" && counts && counts.trends >= trendLimit) {
+    return `The selected week already has ${trendLimit} trend posts. Choose a time in another week.`;
   }
   return null;
 }
 
-export async function scheduleInstagramPost(database: D1Database, adminId: string, body: Record<string, unknown>) {
+export async function scheduleInstagramPost(database: D1Database, approvedBy: string, body: Record<string, unknown>, requestId?: string) {
   const publishAt = civilTime(body.publishAt);
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const caption = typeof body.caption === "string" ? body.caption.trim() : "";
@@ -126,13 +138,25 @@ export async function scheduleInstagramPost(database: D1Database, adminId: strin
     throw new InstagramScheduleError("Enter a title, a caption up to 2,200 characters, a ZARI media URL, a type and a category.");
   }
 
-  const id = crypto.randomUUID();
+  const id = requestId ?? crypto.randomUUID();
   const inserted = await database.prepare(`INSERT INTO instagram_posts
     (id,title,caption,media_url,media_type,category,publish_at,state,approved_by)
-    SELECT ?,?,?,?,?,?,?,'scheduled',? WHERE ${weekCapacityGuard} RETURNING id`)
-    .bind(id, title, caption, url, mediaType, category, publishAt, adminId, ...weekValues(id, category, publishAt)).first();
+    SELECT ?,?,?,?,?,?,?,'scheduled',? WHERE ${weekCapacityGuard}
+    ON CONFLICT(id) DO NOTHING RETURNING id`)
+    .bind(id, title, caption, url, mediaType, category, publishAt, approvedBy, ...weekValues(id, publishAt), category).first();
   if (!inserted) {
-    const message = await weekCapacityError(database, id, category, publishAt);
+    if (requestId) {
+      const existing = await database.prepare(`SELECT title, caption, media_url, media_type, category, publish_at, approved_by
+        FROM instagram_posts WHERE id=?`).bind(id)
+        .first<Pick<PostRow, "title" | "caption" | "media_url" | "media_type" | "category" | "publish_at"> & { approved_by: string }>();
+      if (existing) {
+        if (existing.approved_by === approvedBy && existing.title === title && existing.caption === caption &&
+            existing.media_url === url && existing.media_type === mediaType && existing.category === category &&
+            existing.publish_at === publishAt) return id;
+        throw new InstagramScheduleError("This request ID is already used by another schedule.", 409);
+      }
+    }
+    const message = await weekCapacityError(database, id, publishAt, category);
     throw new InstagramScheduleError(message ?? "The schedule changed. Refresh and try again.", 409);
   }
   return id;
@@ -146,7 +170,7 @@ export async function rescheduleInstagramPost(database: D1Database, id: string, 
     WHERE id=? AND state IN ('scheduled','deferred','failed') AND publish_requested_at IS NULL
     AND (SELECT lease_until FROM instagram_publisher WHERE id=1)<=?
     AND ${weekCapacityGuard} RETURNING id`)
-    .bind(publishAt, id, Date.now(), ...weekValues(id, post.category, publishAt)).first();
+    .bind(publishAt, id, Date.now(), ...weekValues(id, publishAt), post.category).first();
   if (updated) return;
   const current = await database.prepare("SELECT state,publish_requested_at FROM instagram_posts WHERE id=?")
     .bind(id).first<Pick<PostRow, "state" | "publish_requested_at">>();
@@ -154,7 +178,7 @@ export async function rescheduleInstagramPost(database: D1Database, id: string, 
   if (current?.state === "processing" || current?.publish_requested_at) {
     throw new InstagramScheduleError("This post has a publication attempt in progress. Check its publishing activity before rescheduling.", 409);
   }
-  const message = await weekCapacityError(database, id, post.category, publishAt);
+  const message = await weekCapacityError(database, id, publishAt, post.category);
   throw new InstagramScheduleError(message ?? "The publisher is updating the schedule. Refresh and try again.", 409);
 }
 

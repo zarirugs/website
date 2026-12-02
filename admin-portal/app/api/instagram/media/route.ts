@@ -1,15 +1,21 @@
 import { NextResponse } from "next/server";
+import { getDatabase } from "@/lib/server/database";
 import { authenticatedAdminContext } from "@/lib/server/guard";
 import { databaseErrorResponse, errorResponse, requiredText } from "@/lib/server/http";
 import { getInstagramRuntime } from "@/lib/server/instagram-cloudflare";
+import { instagramServiceActor } from "@/lib/server/instagram-service-auth";
 import { getMediaBucket } from "@/lib/server/media";
 
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return errorResponse("Open ZARI Operations to upload media.", 403);
+  const service = request.headers.has("authorization");
+  if (!service && request.headers.get("origin") !== new URL(request.url).origin) {
+    return errorResponse("Open ZARI Operations to upload media.", 403);
+  }
   try {
-    const context = await authenticatedAdminContext(request);
-    if (!context) return errorResponse("Unauthorised.", 401);
-    if (!(await getInstagramRuntime(context.database))?.enabled) return errorResponse("The Cloudflare publisher is awaiting activation.", 503);
+    if (service && !(await instagramServiceActor(request, "media:upload"))) return errorResponse("Unauthorised.", 401);
+    const database = service ? await getDatabase() : (await authenticatedAdminContext(request))?.database;
+    if (!database) return errorResponse("Unauthorised.", 401);
+    if (!(await getInstagramRuntime(database))?.enabled) return errorResponse("The Cloudflare publisher is awaiting activation.", 503);
     const form = await request.formData();
     const file = form.get("file");
     const title = requiredText(form.get("title"), 120);
@@ -26,7 +32,7 @@ export async function POST(request: Request) {
       cacheControl: "public, max-age=31536000, immutable",
     } });
     try {
-      await context.database.prepare(`INSERT INTO media_assets (id,name,source_type,object_key,media_kind)
+      await database.prepare(`INSERT INTO media_assets (id,name,source_type,object_key,media_kind)
         VALUES (?,?,'upload',?,?)`).bind(id, title, key, video ? "video" : "image").run();
     } catch (error) {
       await bucket.delete(key);

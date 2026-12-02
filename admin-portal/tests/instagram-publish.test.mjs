@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
 import test from "node:test";
 import { fixture } from "./fixture.mjs";
 import * as calendar from "../instagram-worker/calendar.mjs";
@@ -59,16 +60,95 @@ test("the portal allows same-day scheduling and rescheduling within the IST week
   const another = sqlite.prepare("SELECT id FROM instagram_posts WHERE title='Another Reel'").get();
   assert.equal((await POST(request({ action: "reschedule", postId: another.id, publishAt: "2098-11-30T20:30" }))).status, 202);
   assert.equal(sqlite.prepare("SELECT publish_at FROM instagram_posts WHERE id=?").get(another.id).publish_at, "2098-11-30T15:00:00.000Z");
-  const educationFull = await POST(request({ ...body, publishAt: "2098-11-30T21:30" }));
-  assert.equal(educationFull.status, 409);
-  assert.match((await educationFull.json()).error, /already has 2 education posts/);
-  assert.equal((await POST(request({ ...body, category: "trend", publishAt: "2098-11-30T21:30" }))).status, 202);
-  assert.equal((await POST(request({ ...body, category: "trend", publishAt: "2098-11-30T22:30" }))).status, 202);
+  assert.equal((await POST(request({ ...body, publishAt: "2098-11-30T21:30" }))).status, 202);
+  assert.equal((await POST(request({ ...body, publishAt: "2098-11-30T22:30" }))).status, 202);
   const weekFull = await POST(request({ ...body, publishAt: "2098-11-30T23:30" }));
   assert.equal(weekFull.status, 409);
   assert.match((await weekFull.json()).error, /already has 4 posts/);
   assert.equal((await POST(request({ ...body, publishAt: "2098-12-01T00:00" }))).status, 202);
+  for (const hour of ["10:00", "14:00"]) {
+    assert.equal((await POST(request({ ...body, category: "trend", publishAt: "2098-12-01T" + hour }))).status, 202);
+  }
+  const trendFull = await POST(request({ ...body, category: "trend", publishAt: "2098-12-01T19:30" }));
+  assert.equal(trendFull.status, 409);
+  assert.match((await trendFull.json()).error, /already has 2 trend posts/);
   assert.equal((await POST(request({ ...body, mediaUrl: "https://example.com/reel.mp4" }))).status, 400);
+});
+
+test("Instagram service requests require the right scope and schedule each request ID once", async () => {
+  const account = "fixture-service";
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  let database;
+  const uploaded = [];
+  const app = fixture({
+    "server-only": {},
+    "../../instagram-worker/calendar.mjs": calendar,
+    "@/lib/server/database": { getDatabase: async () => database },
+    "@/lib/server/instagram-service-account": {
+      instagramServiceAccount: { id: account, publicKey: publicKey.export({ format: "jwk" }).x },
+    },
+    "@/lib/server/media": {
+      getMediaBucket: async () => ({ put: async (key) => uploaded.push(key) }),
+    },
+  });
+  database = app.database;
+  app.deny();
+  app.sqlite.exec("UPDATE instagram_publisher SET enabled=1");
+  const { POST, GET } = app.route("instagram/publish");
+  const { POST: upload } = app.route("instagram/media");
+  function token(scope, options = {}) {
+    const now = Math.floor(Date.now() / 1000);
+    const header = Buffer.from(JSON.stringify({ alg: "EdDSA", typ: "JWT" })).toString("base64url");
+    const body = Buffer.from(JSON.stringify({
+      iss: account, aud: origin + "/api/instagram", scope, iat: now, exp: now + 120, ...options,
+    })).toString("base64url");
+    const input = header + "." + body;
+    return input + "." + sign(null, Buffer.from(input), privateKey).toString("base64url");
+  }
+  const url = origin + "/api/instagram/publish";
+  const requestId = "25826c7c-9d9d-4e16-9864-dfdfef21525a";
+  const body = {
+    action: "schedule", title: "Service Reel", caption: "Test caption",
+    mediaUrl: "https://zarirugs.com/marketing/instagram/fixture.mp4",
+    mediaType: "REELS", category: "education", publishAt: "2098-11-30T19:30",
+  };
+  const requestFor = (scope, body, auth = token(scope)) => new Request(url, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${auth}`, "Idempotency-Key": requestId },
+    body: JSON.stringify(body),
+  });
+  assert.equal((await GET(new Request(url))).status, 401);
+  assert.equal((await POST(requestFor("queue:read", body))).status, 401);
+  assert.equal((await POST(requestFor("queue:schedule", body, token("queue:schedule", { exp: 1 })))).status, 401);
+  const signed = token("queue:schedule");
+  const signatureStart = signed.lastIndexOf(".") + 1;
+  const tampered = signed.slice(0, signatureStart) + (signed[signatureStart] === "A" ? "B" : "A") + signed.slice(signatureStart + 1);
+  assert.equal((await POST(requestFor("queue:schedule", body, tampered))).status, 401);
+  assert.equal((await POST(requestFor("queue:schedule", { action: "retry" }))).status, 403);
+  for (let i = 0; i < 2; i += 1) {
+    const response = await POST(requestFor("queue:schedule", body));
+    assert.equal(response.status, 202);
+    assert.equal((await response.json()).postId, requestId);
+  }
+  assert.equal((await POST(requestFor("queue:schedule", { ...body, caption: "Changed" }))).status, 409);
+  assert.equal(app.sqlite.prepare("SELECT COUNT(*) AS count FROM instagram_posts").get().count, 1);
+  assert.equal(app.sqlite.prepare("SELECT approved_by FROM instagram_posts").get().approved_by, "service:" + account);
+  const queue = await GET(new Request(url, { headers: { Authorization: `Bearer ${token("queue:read")}` } }));
+  assert.deepEqual((await queue.json()).posts.map((post) => post.id), [requestId]);
+
+  function uploadRequest(scope) {
+    const form = new FormData();
+    form.set("title", "Service Reel");
+    form.set("file", new File(["test"], "test.mp4", { type: "video/mp4" }));
+    return new Request(origin + "/api/instagram/media", {
+      method: "POST", headers: { Authorization: `Bearer ${token(scope)}` }, body: form,
+    });
+  }
+  assert.equal((await upload(uploadRequest("queue:schedule"))).status, 401);
+  const result = await upload(uploadRequest("media:upload"));
+  assert.equal(result.status, 201);
+  assert.match((await result.json()).mediaUrl, /^https:\/\/zarirugs\.com\/api\/media\//);
+  assert.equal(uploaded.length, 1);
 });
 
 test("the Cloudflare tick publishes once even if a post was already published today", async (t) => {

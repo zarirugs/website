@@ -1,6 +1,6 @@
 export const timeZone = "Asia/Kolkata";
 export const weeklyLimit = 4;
-export const categoryLimit = 2;
+export const trendLimit = 2;
 const day = 86400000;
 const indiaOffset = 19800000;
 

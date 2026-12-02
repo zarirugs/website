@@ -17,7 +17,21 @@ Both the storefront and this portal declare the same `ZARI_MEDIA` bucket binding
 
 ## Instagram publishing
 
-The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Schedule a post**, **Reschedule**, and **Retry publish** in ZARI Operations. The portal allows multiple posts on the same day within the weekly limits of four posts total and two per category. The Worker checks the live feed against the four-post cap for each Monday–Sunday week in IST.
+The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Schedule a post**, **Reschedule**, and **Retry publish** in ZARI Operations. The portal allows multiple posts on the same day. Each Monday–Sunday week in IST has four total posts and up to two trend posts. Education can use any remaining weekly capacity. The Worker checks the live feed against the total cap.
+
+### Instagram service account
+
+The `codex-instagram` service account can read the Instagram queue, upload Instagram media, and schedule new posts. It uses short-lived, action-scoped signatures. Admin sign-in is required for rescheduling, retries, and other portal operations.
+
+```sh
+node scripts/instagram-service.mjs list "Post title"
+node scripts/instagram-service.mjs upload /path/to/reel.mp4 "Post title"
+node scripts/instagram-service.mjs schedule /path/to/request.json
+```
+
+The schedule JSON takes `title`, `caption`, `mediaUrl` (from the upload), `publishAt` (IST as `YYYY-MM-DDTHH:mm`), `mediaType` (`REELS` or `IMAGE`), and `category` (`education` or `trend`). Scheduling the same request through the CLI returns the original post ID.
+
+The CLI reads the private key from `~/.config/zarirugs/instagram-codex.pem` with mode 0600. Set `ZARI_INSTAGRAM_KEY` to use another private key path. Replace the registered public key in `lib/server/instagram-service-account.ts` and redeploy to rotate the credential.
 
 The first deployment imports GitHub's historical queue and publication receipts with the Cloudflare publisher disabled. When the GitHub publishing workflow has been retired and the Cloudflare Worker has checked the Instagram account, the admin deployment enables the Cloudflare schedule. Deployments keep the publisher's existing secrets. The Worker renews the Instagram token before expiry and stores the replacement encrypted in D1.
 
