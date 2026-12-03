@@ -41,7 +41,7 @@ const retiredDefaultImages = new Set([
 
 export const getCatalog = cache(async (): Promise<CatalogData> => {
     const database = await getDatabase();
-    const [categoriesResult, productsResult] = await Promise.all([
+    const [categoriesResult, productsResult, attributes, gallery] = await Promise.all([
       database.prepare(
       `SELECT categories.id, categories.name, categories.slug, categories.description, categories.image_url AS fallback_image_url,
         media_assets.id AS media_id, media_assets.name AS media_name, media_assets.alt_text,
@@ -63,27 +63,26 @@ export const getCatalog = cache(async (): Promise<CatalogData> => {
          WHERE product_catalog.is_visible = 1 AND inventory_items.is_active = 1 AND categories.is_active = 1
          ORDER BY product_catalog.sort_order ASC, inventory_items.name ASC`,
       ).all<ProductRow>(),
-    ]);
-
-    // Attributes are optional during rollout; older databases still serve their catalog.
-    const attributes = await database.prepare("SELECT sku, sizes, colors, materials, weave FROM product_attributes")
-      .all<{ sku: string; sizes: string; colors: string; materials: string; weave: string | null }>()
-      .catch(() => ({ results: [] }));
-    const bySku = new Map(attributes.results.map((row) => [row.sku, row]));
-    function values(raw?: string): string[] {
-      try { const parsed: unknown = JSON.parse(raw ?? "[]"); return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : []; }
-      catch { return []; }
-    }
-
-    const gallery = await database.prepare(`SELECT product_images.sku, media_assets.id, media_assets.source_type, media_assets.image_url, media_assets.alt_text
+      // Older databases can still serve the catalog before the gallery and attribute migrations.
+      database.prepare("SELECT sku, sizes, colors, materials, weave FROM product_attributes")
+        .all<{ sku: string; sizes: string; colors: string; materials: string; weave: string | null }>()
+        .catch(() => ({ results: [] })),
+      database.prepare(`SELECT product_images.sku, media_assets.id, media_assets.source_type, media_assets.image_url, media_assets.alt_text
       FROM product_images JOIN media_assets ON media_assets.id = product_images.media_asset_id
       JOIN product_catalog ON product_catalog.sku = product_images.sku
       JOIN inventory_items ON inventory_items.sku = product_catalog.sku
       JOIN categories ON categories.id = product_catalog.category_id
       WHERE product_catalog.is_visible = 1 AND inventory_items.is_active = 1 AND categories.is_active = 1
       ORDER BY product_images.sku, product_images.sort_order`)
-      .all<{ sku: string; id: string; source_type: "upload" | "url" | "color"; image_url: string | null; alt_text: string | null }>()
-      .catch((error) => { if (error instanceof Error && /no such table: product_images/i.test(error.message)) return { results: [] }; throw error; });
+        .all<{ sku: string; id: string; source_type: "upload" | "url" | "color"; image_url: string | null; alt_text: string | null }>()
+        .catch((error) => { if (error instanceof Error && /no such table: product_images/i.test(error.message)) return { results: [] }; throw error; }),
+    ]);
+    const bySku = new Map(attributes.results.map((row) => [row.sku, row]));
+    function values(raw?: string): string[] {
+      try { const parsed: unknown = JSON.parse(raw ?? "[]"); return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : []; }
+      catch { return []; }
+    }
+
     const imagesBySku = new Map<string, { id: string; url: string; alt: string }[]>();
     for (const image of gallery.results) {
       const url = publicMediaUrl(image);

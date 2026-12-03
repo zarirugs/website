@@ -21,7 +21,7 @@ export default function MobileMenu() {
       <div className="flex h-full flex-col justify-center" onClick={(event) => event.stopPropagation()}>
         <button autoFocus className="absolute right-[var(--page-gutter)] top-7 md:top-9" onClick={close} aria-label="Close menu"><X size={26} strokeWidth={1.5} /></button>
         <nav className="flex flex-col gap-7">{[...navigation, { title: "Sizing & care", href: "/buying-guide" }].map((item) => <Link key={item.title} href={destination(item.href)} onClick={close} className="display-font text-[clamp(2rem,3vw,3.5rem)] leading-none tracking-[0.04em] hover:text-[#B89B5E]">{item.title}</Link>)}</nav>
-        <div className="mt-12 flex items-center gap-6 border-t border-neutral-300 pt-6 text-xs uppercase tracking-widest"><Link href={user ? "/account" : "/login"} onClick={close}>{user ? "Account" : "Sign in"}</Link><Link href="/cart" onClick={close}>Bag{cart.itemCount > 0 ? ` (${cart.itemCount})` : ""}</Link></div>
+        <div className="mt-12 flex items-center gap-6 border-t border-neutral-300 pt-6 text-xs uppercase tracking-widest"><Link href={user ? "/account" : "/login"} onClick={close}>{user ? "Account" : "Sign in"}</Link><Link href="/cart" prefetch={false} onClick={close}>Bag{cart.itemCount > 0 ? ` (${cart.itemCount})` : ""}</Link></div>
       </div>
     </dialog>
   </>;

@@ -17,6 +17,12 @@ import styles from "./ShopCatalogue.module.css";
 const colorHex: Record<string, string> = { Ivory: "#f0eade", Beige: "#cbbb9b", Brown: "#785943", Blue: "#768c99", Green: "#7d8668", Red: "#9d5448", Grey: "#a19e97", Multicolor: "linear-gradient(135deg,#a05843,#d6bf8a,#7d8d93)" };
 const filterLabels = { size: "Size", color: "Color", material: "Material", price: "Price", weave: "Weave type" };
 
+function productImageSizes(view: 1 | 2 | 3, galleryView: boolean, index: number) {
+  if (galleryView) return index === 2 ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 50vw, 25vw";
+  if (view === 1) return "(max-width: 900px) 100vw, 900px";
+  return view === 2 ? "50vw" : "33vw";
+}
+
 export default function ShopCatalogue() {
   const { collections, products, loading, error } = useCatalog();
   const searchParams = useSearchParams();
@@ -86,10 +92,10 @@ export default function ShopCatalogue() {
         </div>
         {(selectedCount > 0 || category !== "all" || query) && <div className={styles.activeFilters}>{category !== "all" && <button onClick={() => setCategory("all")}>{collections.find((c) => c.slug === category)?.title}<X size={12} /></button>}{Object.entries(filters).flatMap(([key, values]) => values.map((value) => <button key={`${key}-${value}`} onClick={() => toggleFilter(key as keyof ShopFilters, value)} aria-label={`Remove ${value} filter`}>{value}<X size={12} /></button>))}<button className={styles.clearAll} onClick={reset}>Clear all</button></div>}
         {loading ? <p className={styles.empty} role="status">Loading rugs…</p> : error ? <div className={styles.empty} role="alert"><h3>We couldn’t load the rugs.</h3><p>Please try again in a moment.</p><button onClick={() => window.location.reload()}>Try again</button></div> : visible.length ? <div className={styles.productGrid} data-view={view} data-editorial={galleryView}>
-          {galleryView && <div className={styles.campaign}><RugImage src="/api/media/media-default-hero" alt="A quiet moment on a handwoven ZARI rug" eager /><div className={styles.campaignCopy}><span>THE ART OF EVERYDAY LIVING</span><h2>Quietly extraordinary.</h2><button onClick={() => setCategory("heritage")}>Explore Heritage <ArrowRight size={17} strokeWidth={1.2} /></button></div></div>}
+          {galleryView && <div className={styles.campaign}><RugImage src="/api/media/media-default-hero" alt="A quiet moment on a handwoven ZARI rug" priority sizes="(max-width: 767px) 100vw, 50vw" /><div className={styles.campaignCopy}><span>THE ART OF EVERYDAY LIVING</span><h2>Quietly extraordinary.</h2><button onClick={() => setCategory("heritage")}>Explore Heritage <ArrowRight size={17} strokeWidth={1.2} /></button></div></div>}
           {visible.map((product, index) => <article key={product.sku} className={styles.productCard}>
           <button className={styles.productImage} onClick={() => setSelected(product)} aria-label={`Quick view: ${product.name}`} style={{ background: product.backgroundColor ?? undefined }}>
-            <RugImage src={product.image} alt={product.name} fit={product.imageFit} eager={index < 3} />
+            <RugImage src={product.image} alt={product.name} fit={product.imageFit} priority={!galleryView && index === 0} sizes={productImageSizes(view, galleryView, index)} />
           </button>
           <div className={styles.productInfo}>
             <p className={styles.productCollection}>{collections.find((c) => c.slug === product.categorySlug)?.title ?? "ZARI"}</p>

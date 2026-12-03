@@ -30,7 +30,7 @@ export default async function RugPage({ params }: { params: Promise<{ sku: strin
     <ProductView sku={product.sku} />
     <nav aria-label="Breadcrumb" className="mb-8 flex gap-3 text-xs text-neutral-500"><Link href="/shop">Shop</Link><span aria-hidden="true">/</span><Link href={`/collections/${product.categorySlug}`}>{collection?.title ?? product.categorySlug}</Link></nav>
     <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-20">
-      <ProductGallery product={product} />
+      <ProductGallery product={product} priority />
       <section><p className="text-xs uppercase tracking-[0.2em] text-neutral-500">{collection?.title ?? "ZARI"}</p><h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl leading-tight md:text-5xl">{product.name}</h1><p className="mt-6 leading-relaxed text-neutral-600">{product.description}</p><p className="mt-6 text-lg">{formatPrice(product.pricePaise)}</p>
         <dl className="mt-8 grid gap-5 border-y border-neutral-200 py-6 text-sm">{[["Reference", product.sku], ["Size", product.sizes?.join(", ") || "Confirm dimensions with our atelier"], ["Material", product.materials?.join(", ") || "Confirm materials with our atelier"], ["Weave", product.weave || "Confirm construction with our atelier"], ["Availability", product.stock > 0 ? "Availability confirmed with your request" : "Enquire about a commission"]].map(([label, value]) => <div key={label} className="grid grid-cols-[6rem_1fr] gap-5"><dt className="text-neutral-500">{label}</dt><dd>{value}</dd></div>)}</dl>
         <ProductActions sku={product.sku} name={product.name} stock={product.stock} />

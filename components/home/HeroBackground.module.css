@@ -14,12 +14,6 @@
   object-fit: cover;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .video {
-    display: none;
-  }
-}
-
 .image {
   position: absolute;
   inset: 0;
