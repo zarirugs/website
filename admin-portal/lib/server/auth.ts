@@ -51,6 +51,10 @@ export async function passwordMatches(password: string, storedHash: string, stor
   return timingSafeEqual(await passwordHash(password, base64ToBytes(storedSalt)), base64ToBytes(storedHash));
 }
 
+export function validAdminPassword(value: unknown): value is string {
+  return typeof value === "string" && value.length >= 12 && value.length <= 128;
+}
+
 export async function findAdminByEmail(database: D1Database, email: string) {
   return database.prepare(
     "SELECT id, email, full_name, role, password_hash, password_salt FROM admin_users WHERE email = ?",
@@ -67,15 +71,19 @@ export async function getAuthenticatedAdmin(request: Request, database: D1Databa
   ).bind(await sha256(token)).first<AuthenticatedAdmin>();
 }
 
-export async function createAdminSession(database: D1Database, adminId: string) {
+export async function createAdminSession(database: D1Database, adminId: string, checkedPasswordHash: string) {
   const token = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
-  await database.batch([
-    database.prepare("DELETE FROM admin_sessions WHERE admin_id = ? OR expires_at <= CURRENT_TIMESTAMP").bind(adminId),
+  const [, inserted] = await database.batch([
+    database.prepare(`DELETE FROM admin_sessions WHERE expires_at <= CURRENT_TIMESTAMP OR
+      admin_id = (SELECT id FROM admin_users WHERE id = ? AND password_hash = ?)`)
+      .bind(adminId, checkedPasswordHash),
     database.prepare(
-      "INSERT INTO admin_sessions (id, admin_id, token_hash, expires_at) VALUES (?, ?, ?, datetime('now', '+8 hours'))",
-    ).bind(crypto.randomUUID(), adminId, await sha256(token)),
+      `INSERT INTO admin_sessions (id, admin_id, token_hash, expires_at)
+       SELECT ?, id, ?, datetime('now', '+8 hours') FROM admin_users WHERE id = ? AND password_hash = ?
+       RETURNING id`,
+    ).bind(crypto.randomUUID(), await sha256(token), adminId, checkedPasswordHash),
   ]);
-  return token;
+  return inserted.results.length ? token : null;
 }
 
 export async function deleteCurrentAdminSession(request: Request, database: D1Database) {

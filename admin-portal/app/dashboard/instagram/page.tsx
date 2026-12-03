@@ -34,6 +34,7 @@ const filters = {
   scheduled: "Scheduled",
   attention: "Needs attention",
   published: "Published",
+  cancelled: "Cancelled",
   all: "All posts",
 } as const;
 
@@ -50,6 +51,7 @@ function matches(post: Post, filter: keyof typeof filters) {
     case "scheduled": return post.label === "Scheduled" || post.label === "Instagram app";
     case "attention": return attention.has(post.label);
     case "published": return post.label === "Published";
+    case "cancelled": return post.label === "Cancelled";
     case "all": return true;
     default: return post.label === "Scheduled" || post.label === "Processing" || post.label === "Instagram app" || attention.has(post.label);
   }
@@ -95,7 +97,12 @@ function PostCard({ post }: { post: Post }) {
       </details>
       {mediaUrl && <a className={styles.media} href={mediaUrl} target="_blank" rel="noreferrer">View media ↗</a>}
       {isCloudflare && post.canRetry && <PublishAction postId={post.id} />}
-      {isCloudflare && post.canReschedule && <ScheduleForm postId={post.id} />}
+      {isCloudflare && post.canEdit && (
+        <>
+          <ScheduleForm post={post} />
+          <PublishAction postId={post.id} action="cancel" />
+        </>
+      )}
     </article>
   );
 }
@@ -119,7 +126,7 @@ export default async function InstagramPage({ searchParams }: {
   const selected = filter && Object.hasOwn(filters, filter) ? filter as keyof typeof filters : "active";
   const posts = queue?.filter((post) => matches(post, selected)).sort((a, b) => {
     const dates = Date.parse(a.publishAt) - Date.parse(b.publishAt);
-    return selected === "published" || selected === "all" ? -dates : dates;
+    return selected === "published" || selected === "cancelled" || selected === "all" ? -dates : dates;
   });
 
   return (
