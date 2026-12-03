@@ -17,6 +17,7 @@ type PostRow = {
   last_error: string | null;
   published_at: string | null;
   publish_requested_at: string | null;
+  cancelled_at: string | null;
 };
 type Runtime = {
   enabled: number;
@@ -43,14 +44,20 @@ function postLabel(post: PostRow): PostStatus {
   const labels: Record<Exclude<State, "scheduled" | "processing">, PostStatus> = {
     failed: "Failed", published: "Published", native: "Instagram app", archived: "Needs rescheduling", deferred: "Deferred",
   };
+  if (post.cancelled_at) return "Cancelled";
   if (post.state === "processing") return "Processing";
   if (post.state === "scheduled") return Date.parse(post.publish_at) <= Date.now() ? "Overdue" : "Scheduled";
   return labels[post.state];
 }
 
+const editableStates = ["scheduled", "deferred", "failed", "processing"];
+// The publisher holds this lease while selecting and processing a post.
+const editGuard = `state IN (${editableStates.map((state) => `'${state}'`).join(",")})
+  AND publish_requested_at IS NULL AND (SELECT lease_until FROM instagram_publisher WHERE id=1)<=?`;
+
 export async function getCloudflareInstagramDashboard(database: D1Database) {
   const [posts, events] = await Promise.all([
-    database.prepare(`SELECT id,title,caption,media_type,media_url,category,publish_at,state,last_error,published_at,publish_requested_at
+    database.prepare(`SELECT id,title,caption,media_type,media_url,category,publish_at,state,last_error,published_at,publish_requested_at,cancelled_at
       FROM instagram_posts ORDER BY publish_at DESC`).all<PostRow>(),
     database.prepare(`SELECT a.id,p.title,a.state,a.message,a.happened_at FROM instagram_activity a
       LEFT JOIN instagram_posts p ON p.id=a.post_id ORDER BY a.id DESC LIMIT 20`).all<Activity>(),
@@ -60,7 +67,7 @@ export async function getCloudflareInstagramDashboard(database: D1Database) {
       id: post.id, title: post.title, caption: post.caption, mediaType: post.media_type, mediaUrl: post.media_url,
       contentCategory: post.category ?? undefined, publishAt: post.publish_at, label: postLabel(post),
       lastError: post.last_error, publishedAt: post.published_at,
-      canReschedule: !post.publish_requested_at && ["scheduled", "failed", "deferred"].includes(post.state),
+      canEdit: !post.publish_requested_at && editableStates.includes(post.state),
       canRetry: ["failed", "deferred", "scheduled"].includes(post.state) && Date.parse(post.publish_at) <= Date.now(),
     })),
     events: events.results,
@@ -127,7 +134,7 @@ async function weekCapacityError(database: D1Database, id: string, publishAt: st
   return null;
 }
 
-export async function scheduleInstagramPost(database: D1Database, approvedBy: string, body: Record<string, unknown>, requestId?: string) {
+function scheduleFields(body: Record<string, unknown>) {
   const publishAt = civilTime(body.publishAt);
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const caption = typeof body.caption === "string" ? body.caption.trim() : "";
@@ -137,7 +144,11 @@ export async function scheduleInstagramPost(database: D1Database, approvedBy: st
       (mediaType !== "IMAGE" && mediaType !== "REELS") || (category !== "education" && category !== "trend")) {
     throw new InstagramScheduleError("Enter a title, a caption up to 2,200 characters, a ZARI media URL, a type and a category.");
   }
+  return { publishAt, title, caption, url, mediaType, category };
+}
 
+export async function scheduleInstagramPost(database: D1Database, approvedBy: string, body: Record<string, unknown>, requestId?: string) {
+  const { publishAt, title, caption, url, mediaType, category } = scheduleFields(body);
   const id = requestId ?? crypto.randomUUID();
   const inserted = await database.prepare(`INSERT INTO instagram_posts
     (id,title,caption,media_url,media_type,category,publish_at,state,approved_by)
@@ -146,10 +157,11 @@ export async function scheduleInstagramPost(database: D1Database, approvedBy: st
     .bind(id, title, caption, url, mediaType, category, publishAt, approvedBy, ...weekValues(id, publishAt), category).first();
   if (!inserted) {
     if (requestId) {
-      const existing = await database.prepare(`SELECT title, caption, media_url, media_type, category, publish_at, approved_by
+      const existing = await database.prepare(`SELECT title, caption, media_url, media_type, category, publish_at, approved_by, cancelled_at
         FROM instagram_posts WHERE id=?`).bind(id)
-        .first<Pick<PostRow, "title" | "caption" | "media_url" | "media_type" | "category" | "publish_at"> & { approved_by: string }>();
+        .first<Pick<PostRow, "title" | "caption" | "media_url" | "media_type" | "category" | "publish_at" | "cancelled_at"> & { approved_by: string }>();
       if (existing) {
+        if (existing.cancelled_at) throw new InstagramScheduleError("This schedule was cancelled. Use a new request ID to schedule again.", 409);
         if (existing.approved_by === approvedBy && existing.title === title && existing.caption === caption &&
             existing.media_url === url && existing.media_type === mediaType && existing.category === category &&
             existing.publish_at === publishAt) return id;
@@ -162,24 +174,67 @@ export async function scheduleInstagramPost(database: D1Database, approvedBy: st
   return id;
 }
 
+async function postForChange(database: D1Database, id: string) {
+  const post = await database.prepare("SELECT state, category, publish_requested_at, cancelled_at FROM instagram_posts WHERE id=?")
+    .bind(id).first<Pick<PostRow, "state" | "category" | "publish_requested_at" | "cancelled_at">>();
+  if (!post) throw new InstagramScheduleError("Post not found.", 404);
+  return post;
+}
+
+function ensurePostEditable(post: Awaited<ReturnType<typeof postForChange>>) {
+  if (post.cancelled_at) throw new InstagramScheduleError("This schedule has already been cancelled.", 409);
+  if (post.state === "published") throw new InstagramScheduleError("This post has already been published.", 409);
+  if (post.publish_requested_at) {
+    throw new InstagramScheduleError("Instagram has received a publish request. Check the publishing activity before making changes.", 409);
+  }
+  if (!editableStates.includes(post.state)) {
+    throw new InstagramScheduleError("This post has no active schedule in ZARI Operations.", 409);
+  }
+}
+
+const resetPublishingAttempt = "state='scheduled', container_id=NULL, next_attempt=0, retry_requested=NULL, last_error=NULL, attempts=0";
+
+async function reportScheduleConflict(database: D1Database, id: string, publishAt: string, category: string) {
+  ensurePostEditable(await postForChange(database, id));
+  const message = await weekCapacityError(database, id, publishAt, category);
+  throw new InstagramScheduleError(message ?? "The publisher is busy. Try saving again in a moment.", 409);
+}
+
 export async function rescheduleInstagramPost(database: D1Database, id: string, value: unknown) {
   const publishAt = civilTime(value);
-  const post = await database.prepare("SELECT category FROM instagram_posts WHERE id=?").bind(id).first<{ category: string | null }>();
-  if (!post?.category) throw new InstagramScheduleError("This post has no active scheduling category.", 409);
-  const updated = await database.prepare(`UPDATE instagram_posts SET publish_at=?, state='scheduled', next_attempt=0, retry_requested=NULL, last_error=NULL, attempts=0
-    WHERE id=? AND state IN ('scheduled','deferred','failed') AND publish_requested_at IS NULL
-    AND (SELECT lease_until FROM instagram_publisher WHERE id=1)<=?
+  const post = await postForChange(database, id);
+  ensurePostEditable(post);
+  if (!post.category) throw new InstagramScheduleError("Choose a category when editing this post.", 409);
+  const updated = await database.prepare(`UPDATE instagram_posts SET publish_at=?, ${resetPublishingAttempt}
+    WHERE id=? AND ${editGuard}
     AND ${weekCapacityGuard} RETURNING id`)
     .bind(publishAt, id, Date.now(), ...weekValues(id, publishAt), post.category).first();
+  if (!updated) await reportScheduleConflict(database, id, publishAt, post.category);
+}
+
+export async function editInstagramPost(database: D1Database, id: string, body: Record<string, unknown>) {
+  const { publishAt, title, caption, url, mediaType, category } = scheduleFields(body);
+  const updated = await database.prepare(`UPDATE instagram_posts SET
+    title=?, caption=?, publish_at=?, category=?,
+    media_sha256=CASE WHEN media_url=? AND media_type=? THEN media_sha256 END,
+    media_etag=CASE WHEN media_url=? AND media_type=? THEN media_etag END,
+    media_url=?, media_type=?, ${resetPublishingAttempt}
+    WHERE id=? AND ${editGuard} AND ${weekCapacityGuard} RETURNING id`)
+    .bind(title, caption, publishAt, category, url, mediaType, url, mediaType, url, mediaType,
+      id, Date.now(), ...weekValues(id, publishAt), category).first();
+  if (!updated) await reportScheduleConflict(database, id, publishAt, category);
+}
+
+export async function cancelInstagramPost(database: D1Database, id: string) {
+  const now = Date.now();
+  const updated = await database.prepare(`UPDATE instagram_posts
+    SET state='archived', cancelled_at=?, next_attempt=0, retry_requested=NULL, last_error=NULL
+    WHERE id=? AND ${editGuard} RETURNING id`).bind(new Date(now).toISOString(), id, now).first();
   if (updated) return;
-  const current = await database.prepare("SELECT state,publish_requested_at FROM instagram_posts WHERE id=?")
-    .bind(id).first<Pick<PostRow, "state" | "publish_requested_at">>();
-  if (current?.state === "published") throw new InstagramScheduleError("This post has already been published.", 409);
-  if (current?.state === "processing" || current?.publish_requested_at) {
-    throw new InstagramScheduleError("This post has a publication attempt in progress. Check its publishing activity before rescheduling.", 409);
-  }
-  const message = await weekCapacityError(database, id, publishAt, post.category);
-  throw new InstagramScheduleError(message ?? "The publisher is updating the schedule. Refresh and try again.", 409);
+  const post = await postForChange(database, id);
+  if (post.cancelled_at) return;
+  ensurePostEditable(post);
+  throw new InstagramScheduleError("The publisher is busy. Try cancelling again in a moment.", 409);
 }
 
 export async function requestInstagramRetry(database: D1Database, id?: string) {

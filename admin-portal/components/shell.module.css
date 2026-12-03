@@ -125,16 +125,23 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.signOut {
-  min-height: 44px;
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
   margin-left: 3.75rem;
+}
+.accountAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   border: 0;
   padding: 0.5rem 0;
   background: transparent;
   color: var(--muted);
   font-size: 0.75rem;
 }
-.signOut:hover {
+.accountAction:hover {
   color: var(--ink);
 }
 .workspace {
@@ -198,7 +205,7 @@
     margin: 0;
     padding: 0;
   }
-  .signOut {
+  .accountActions {
     margin: 0;
   }
 }

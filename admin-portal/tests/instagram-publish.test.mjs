@@ -43,6 +43,75 @@ test("the portal accepts retries for due posts and guards admin and future-post 
   assert.equal((await tryPost("late-reel")).status, 401);
 });
 
+test("admins can edit scheduled content and replace media while preserving unchanged media verification", async () => {
+  const { sqlite, route, deny } = setup();
+  const { POST } = route("instagram/publish");
+  addPost(sqlite, "fixture-reel", "processing", "2098-12-01T14:00:00.000Z");
+  sqlite.exec(`UPDATE instagram_publisher SET enabled=1;
+    UPDATE instagram_posts SET media_etag='approved', media_sha256='hash', container_id='123';`);
+  const body = {
+    action: "edit", postId: "fixture-reel", title: "Updated title", caption: "Updated caption",
+    mediaUrl: "https://zarirugs.com/marketing/instagram/fixture.mp4",
+    mediaType: "REELS", category: "trend", publishAt: "2098-12-01T20:30",
+  };
+  const read = () => sqlite.prepare("SELECT * FROM instagram_posts").get();
+  assert.equal((await POST(request(body))).status, 202);
+  let post = read();
+  assert.equal(post.title, body.title);
+  assert.equal(post.caption, body.caption);
+  assert.equal(post.category, body.category);
+  assert.equal(post.publish_at, "2098-12-01T15:00:00.000Z");
+  assert.equal(post.state, "scheduled");
+  assert.equal(post.container_id, null);
+  assert.equal(post.media_etag, "approved");
+  assert.equal(post.media_sha256, "hash");
+
+  const updated = { ...body, mediaType: "IMAGE", mediaUrl: "https://zarirugs.com/api/media/photo" };
+  assert.equal((await POST(request(updated))).status, 202);
+  post = read();
+  assert.equal(post.media_url, updated.mediaUrl);
+  assert.equal(post.media_type, updated.mediaType);
+  assert.equal(post.media_etag, null);
+  assert.equal(post.media_sha256, null);
+  deny();
+  assert.equal((await POST(request(updated))).status, 401);
+});
+
+test("cancelling records history once and frees a slot while protecting published or in-flight posts", async () => {
+  const { sqlite, database, route, server } = setup();
+  const { POST } = route("instagram/publish");
+  const postDate = "2098-12-02T14:00:00.000Z";
+  addPost(sqlite, "cancel-this", "scheduled", postDate);
+  addPost(sqlite, "prepared", "processing", postDate);
+  addPost(sqlite, "in-flight", "processing", postDate);
+  addPost(sqlite, "already-published", "published", postDate);
+  sqlite.exec(`UPDATE instagram_publisher SET enabled=1;
+    UPDATE instagram_posts SET publish_requested_at=CURRENT_TIMESTAMP WHERE id='in-flight';`);
+  const cancel = (postId) => POST(request({ action: "cancel", postId }));
+  const newSchedule = {
+    action: "schedule", title: "Replacement Reel", caption: "Test caption",
+    mediaUrl: "https://zarirugs.com/marketing/instagram/fixture.mp4",
+    mediaType: "REELS", category: "education", publishAt: "2098-12-02T21:30",
+  };
+  assert.equal((await POST(request(newSchedule))).status, 409);
+  sqlite.prepare("UPDATE instagram_publisher SET lease_until=?").run(Date.now() + 60000);
+  assert.equal((await cancel("cancel-this")).status, 409);
+  sqlite.exec("UPDATE instagram_publisher SET lease_until=0");
+  assert.equal((await cancel("in-flight")).status, 409);
+  assert.equal((await cancel("already-published")).status, 409);
+  assert.equal((await cancel("missing-post")).status, 404);
+  assert.equal((await cancel("cancel-this")).status, 202);
+  assert.equal((await cancel("cancel-this")).status, 202);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM instagram_activity WHERE post_id='cancel-this'").get().count, 1);
+  assert.equal((await POST(request(newSchedule))).status, 202);
+  assert.equal((await cancel("prepared")).status, 202);
+  assert.equal((await POST(request({ ...newSchedule, action: "edit", postId: "cancel-this" }))).status, 409);
+
+  const { posts, events } = await server("instagram-cloudflare").getCloudflareInstagramDashboard(database);
+  assert.ok(posts.some((post) => post.id === "cancel-this" && post.label === "Cancelled" && !post.canEdit && !post.canRetry));
+  assert.ok(events.some((event) => event.title === "cancel-this" && event.state === "cancelled"));
+});
+
 test("the portal allows same-day scheduling and rescheduling within the IST weekly limits", async () => {
   const { sqlite, route } = setup();
   sqlite.exec("UPDATE instagram_publisher SET enabled=1");
@@ -131,6 +200,9 @@ test("Instagram service requests require the right scope and schedule each reque
     assert.equal((await response.json()).postId, requestId);
   }
   assert.equal((await POST(requestFor("queue:schedule", { ...body, caption: "Changed" }))).status, 409);
+  for (const action of ["edit", "cancel"]) {
+    assert.equal((await POST(requestFor("queue:schedule", { ...body, action, postId: requestId }))).status, 403);
+  }
   assert.equal(app.sqlite.prepare("SELECT COUNT(*) AS count FROM instagram_posts").get().count, 1);
   assert.equal(app.sqlite.prepare("SELECT approved_by FROM instagram_posts").get().approved_by, "service:" + account);
   const queue = await GET(new Request(url, { headers: { Authorization: `Bearer ${token("queue:read")}` } }));
@@ -171,12 +243,14 @@ test("the Cloudflare tick publishes once even if a post was already published to
     if (url.pathname.endsWith("/456")) return Response.json({ status_code: "FINISHED" });
     if (url.pathname.endsWith("/media_publish")) {
       publishes += 1;
-      assert.ok(sqlite.prepare("SELECT publish_requested_at FROM instagram_posts").get().publish_requested_at);
+    assert.ok(sqlite.prepare("SELECT publish_requested_at FROM instagram_posts WHERE id='fixture-reel'").get().publish_requested_at);
       return Response.json({ id: "789" });
     }
     throw new Error("Unexpected request");
   });
   addPost(sqlite, "fixture-reel", "scheduled", "2025-01-01T00:00:00.000Z");
+  addPost(sqlite, "cancelled-reel", "archived", "2024-01-01T00:00:00.000Z");
+  sqlite.exec("UPDATE instagram_posts SET cancelled_at=CURRENT_TIMESTAMP WHERE id='cancelled-reel'");
   await tick(env);
   assert.equal(sqlite.prepare("SELECT connection FROM instagram_publisher").get().connection, "connected");
   assert.equal(creates, 0);
@@ -184,13 +258,14 @@ test("the Cloudflare tick publishes once even if a post was already published to
   await Promise.all([tick(env), tick(env)]);
   assert.equal(creates, 1);
   assert.equal(publishes, 0);
-  assert.equal(sqlite.prepare("SELECT container_id FROM instagram_posts").get().container_id, "456");
+  assert.equal(sqlite.prepare("SELECT container_id FROM instagram_posts WHERE id='fixture-reel'").get().container_id, "456");
   sqlite.exec("UPDATE instagram_posts SET next_attempt=0");
   await Promise.all([tick(env), tick(env)]);
   assert.equal(creates, 1);
   assert.equal(publishes, 1);
-  assert.deepEqual({ ...sqlite.prepare("SELECT state,media_id FROM instagram_posts").get() },
+  assert.deepEqual({ ...sqlite.prepare("SELECT state,media_id FROM instagram_posts WHERE id='fixture-reel'").get() },
     { state: "published", media_id: "789" });
+  assert.equal(sqlite.prepare("SELECT state FROM instagram_posts WHERE id='cancelled-reel'").get().state, "archived");
 });
 
 

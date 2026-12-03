@@ -19,8 +19,10 @@ export async function POST(request: Request) {
       return errorResponse("Incorrect email or password.", 401);
     }
 
+    const token = await createAdminSession(database, admin.id, admin.password_hash);
+    if (!token) return errorResponse("Incorrect email or password.", 401);
     const response = NextResponse.json({ admin: { id: admin.id, email: admin.email, fullName: admin.full_name, role: admin.role } });
-    response.headers.append("Set-Cookie", adminSessionCookie(await createAdminSession(database, admin.id), request));
+    response.headers.append("Set-Cookie", adminSessionCookie(token, request));
     response.headers.set("Cache-Control", "no-store");
     return response;
   } catch (error) {

@@ -17,11 +17,13 @@ Both the storefront and this portal declare the same `ZARI_MEDIA` bucket binding
 
 ## Instagram publishing
 
-The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Schedule a post**, **Reschedule**, and **Retry publish** in ZARI Operations. The portal allows multiple posts on the same day. Each Monday–Sunday week in IST has four total posts and up to two trend posts. Education can use any remaining weekly capacity. The Worker checks the live feed against the total cap.
+The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Edit schedule** to update the title, caption, media, category, or publishing time. **Cancel schedule** removes the post from the publishing queue and frees its weekly slot. The post stays in the **Cancelled** filter and publishing activity. Once a publish request has reached Instagram, use the publishing activity to check its progress.
+
+The portal allows multiple posts on the same day. Each Monday–Sunday week in IST has four total posts and up to two trend posts. Education can use any remaining weekly capacity. The Worker checks the live feed against the total cap.
 
 ### Instagram service account
 
-The `codex-instagram` service account can read the Instagram queue, upload Instagram media, and schedule new posts. It uses short-lived, action-scoped signatures. Admin sign-in is required for rescheduling, retries, and other portal operations.
+The `codex-instagram` service account can read the Instagram queue, upload Instagram media, and schedule new posts. It uses short-lived, action-scoped signatures. Admin sign-in is required to edit or cancel schedules and retry publication.
 
 ```sh
 node scripts/instagram-service.mjs list "Post title"
@@ -66,6 +68,12 @@ npx wrangler secret delete ADMIN_BOOTSTRAP_TOKEN --config wrangler.jsonc
 ```
 
 `wrangler.jsonc` declares `admin.zarirugs.com` as a Cloudflare Custom Domain. The `zarirugs.com` zone must be active in the same Cloudflare account, and the hostname must not already have a CNAME record.
+
+### Admin password recovery
+
+**Forgot password?** sends a single-use reset link that expires after 30 minutes. From the workspace, **Change password** uses the current password. Both flows end existing sessions and invalidate outstanding reset links.
+
+Production recovery uses the `ADMIN_PASSWORD_EMAIL` binding to send from `no-reply@zarirugs.com`. On Workers Free, verify each admin sign-in address under Cloudflare Email Routing → Destination Addresses. Verified addresses can receive mail from the binding when Email Routing is configured. [Cloudflare destination addresses](https://developers.cloudflare.com/email-service/configuration/destination-addresses/)
 
 ## Interface and quality checks
 

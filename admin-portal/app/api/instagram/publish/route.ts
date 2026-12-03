@@ -4,6 +4,8 @@ import { authenticatedAdminContext } from "@/lib/server/guard";
 import { databaseErrorResponse, errorResponse } from "@/lib/server/http";
 import { instagramServiceActor } from "@/lib/server/instagram-service-auth";
 import {
+  cancelInstagramPost,
+  editInstagramPost,
   getInstagramRuntime,
   getInstagramServiceQueue,
   InstagramScheduleError,
@@ -58,6 +60,8 @@ export async function POST(request: Request) {
     } else if (typeof postId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(postId) && postId.length <= 120) {
       if (action === "retry") await requestInstagramRetry(database, postId);
       else if (action === "reschedule") await rescheduleInstagramPost(database, postId, data.publishAt);
+      else if (action === "edit") await editInstagramPost(database, postId, data);
+      else if (action === "cancel") await cancelInstagramPost(database, postId);
       else return errorResponse("Choose an Instagram publishing action.");
     } else {
       return errorResponse("Choose a valid post.");

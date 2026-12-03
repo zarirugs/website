@@ -89,13 +89,12 @@ export default function AdminShell({
               <span>{admin.role}</span>
             </p>
           </div>
-          <button
-            className={styles.signOut}
-            onClick={() => void signOut()}
-            disabled={signingOut}
-          >
-            {signingOut ? "Signing out…" : "Sign out"}
-          </button>
+          <div className={styles.accountActions}>
+            <Link href="/account/password" className={styles.accountAction}>Change password</Link>
+            <button className={styles.accountAction} onClick={() => void signOut()} disabled={signingOut}>
+              {signingOut ? "Signing out…" : "Sign out"}
+            </button>
+          </div>
         </div>
       </aside>
       <main id="workspace" tabIndex={-1} className={styles.workspace}>

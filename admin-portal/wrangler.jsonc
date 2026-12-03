@@ -25,6 +25,7 @@
   "images": {
     "binding": "IMAGES"
   },
+  "send_email": [{ "name": "ADMIN_PASSWORD_EMAIL" }],
   "routes": [
     {
       "pattern": "admin.zarirugs.com",

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { adminCount, adminSessionCookie, createAdminSession, createPasswordRecord, findAdminByEmail } from "@/lib/server/auth";
+import { adminCount, adminSessionCookie, createAdminSession, createPasswordRecord, findAdminByEmail, validAdminPassword } from "@/lib/server/auth";
 import { getBootstrapToken, getDatabase } from "@/lib/server/database";
 import { stringToBytes, timingSafeEqual } from "@/lib/server/crypto";
 import { databaseErrorResponse, errorResponse, requiredText } from "@/lib/server/http";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const password = typeof values.password === "string" ? values.password : "";
     const bootstrapToken = typeof values.bootstrapToken === "string" ? values.bootstrapToken : "";
 
-    if (!fullName || !email || !emailPattern.test(email) || password.length < 12 || password.length > 128 || !bootstrapToken) {
+    if (!fullName || !email || !emailPattern.test(email) || !validAdminPassword(password) || !bootstrapToken) {
       return errorResponse("Use a valid email, a password of at least 12 characters, and the setup token.");
     }
 
@@ -37,8 +37,10 @@ export async function POST(request: Request) {
        VALUES (?, ?, ?, ?, ?, ?)`,
     ).bind(admin.id, admin.email, admin.fullName, admin.role, passwordRecord.passwordHash, passwordRecord.passwordSalt).run();
 
+    const token = await createAdminSession(database, admin.id, passwordRecord.passwordHash);
+    if (!token) return errorResponse("The account password changed. Sign in to continue.", 409);
     const response = NextResponse.json({ admin }, { status: 201 });
-    response.headers.append("Set-Cookie", adminSessionCookie(await createAdminSession(database, admin.id), request));
+    response.headers.append("Set-Cookie", adminSessionCookie(token, request));
     response.headers.set("Cache-Control", "no-store");
     return response;
   } catch (error) {
