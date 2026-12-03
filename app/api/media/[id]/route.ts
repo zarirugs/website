@@ -3,6 +3,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 import { getDatabase } from "@/lib/server/database";
 import { getMediaBucket, type MediaAssetRow } from "@/lib/server/media";
+import { mediaWidths } from "@/lib/store/media";
 
 function resolveRange(header: string, totalSize: number) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header.trim());
@@ -49,8 +50,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!object) return NextResponse.json({ error: "Media not found." }, { status: 404 });
 
     const requestedWidth = Number(new URL(request.url).searchParams.get("w"));
-    const imageWidths = [640, 750, 828, 1080, 1200, 1920];
-    const imageWidth = imageWidths.includes(requestedWidth) ? requestedWidth : null;
+    const imageWidth = mediaWidths.includes(requestedWidth) ? requestedWidth : null;
     if (!requestedRange && cache && asset.media_kind === "image" && imageWidth && env.IMAGES) {
       const transformed = await env.IMAGES.input(object.body)
         .transform({ width: imageWidth, fit: "scale-down" })
