@@ -34,7 +34,7 @@ export default function HeroContent() {
 
           <div className={styles.copy}>
             <Text className="text-[1rem] leading-[1.65] text-white/85 sm:text-[1.125rem] sm:leading-8">
-              Hand-knotted masterpieces from Bhadohi,
+              Handmade rugs from Bhadohi,
               crafted by master artisans using the finest
               natural fibres to create rugs that last for
               generations.

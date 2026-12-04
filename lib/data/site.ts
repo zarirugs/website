@@ -4,7 +4,7 @@ export const site = {
     shortName: "ZARI",
   
     description:
-      "Luxury hand-knotted rugs crafted in Bhadohi for collectors, designers, and exceptional homes.",
+      "Luxury handmade rugs crafted in Bhadohi for collectors, designers, and exceptional homes.",
   
     url: "https://zarirugs.com",
   

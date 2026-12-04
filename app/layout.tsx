@@ -26,14 +26,14 @@ const wordmark = Prata({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  openGraph: { type: "website", siteName: "ZARI", locale: "en_IN", title: "ZARI Rugs | Hand-knotted rugs from Bhadohi", description: site.description, images: [{ url: "/api/media/media-default-hero?w=1200", alt: "ZARI rugs" }] },
+  openGraph: { type: "website", siteName: "ZARI", locale: "en_IN", title: "ZARI Rugs | Handmade rugs from Bhadohi", description: site.description, images: [{ url: "/api/media/media-default-hero?w=1200", alt: "ZARI rugs" }] },
   twitter: { card: "summary_large_image" },
   title: {
-    default: "ZARI Rugs | Hand-knotted rugs from Bhadohi",
+    default: "ZARI Rugs | Handmade rugs from Bhadohi",
     template: "%s | ZARI",
   },
   description:
-    "Luxury hand-knotted rugs from Bhadohi. Crafted by generations of master artisans using the world's finest natural fibres.",
+    site.description,
 };
 
 export default function RootLayout({
