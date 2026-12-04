@@ -17,5 +17,5 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const catalog = await getCatalog();
   const collection = catalog.collections.find((item) => item.slug === slug);
   if (!collection) notFound();
-  return <><Navbar surface="solid" /><main id="main-content" className={styles.page}><Container><header className={styles.intro}><p className={styles.eyebrow}>The collection</p><h1 className={styles.heading}>{collection.title}</h1><p className={styles.description}>{collection.subtitle}</p></header><div className={styles.products}><CollectionProducts products={catalog.products.filter((product) => product.categorySlug === slug)} /></div></Container></main><Footer /></>;
+  return <><Navbar surface="solid" /><main id="main-content" className={styles.page}><Container><header className={styles.intro}><p className={styles.eyebrow}>The collection</p><h1 className={styles.heading}>{collection.title}</h1><p className={styles.description}>{collection.subtitle}</p></header><div className={styles.products}><CollectionProducts products={catalog.products.filter((product) => product.categorySlug === slug && !product.isVariant)} /></div></Container></main><Footer /></>;
 }

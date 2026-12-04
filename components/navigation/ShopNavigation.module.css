@@ -1,0 +1,30 @@
+.categoryNav { display:flex; align-items:center; gap:clamp(12px, 3vw, 40px); border-bottom:1px solid var(--color-border); }
+.categoryNav > a, .categoryMenu > button { display:flex; align-items:center; gap:5px; min-height:49px; font-size:13px; white-space:nowrap; }
+.categoryNav > a[aria-current], .categoryMenu > button[aria-expanded=true] { text-decoration:underline; text-underline-offset:6px; }
+.categoryMenu { position:relative; }
+.categoryMenu > div { position:absolute; top:100%; left:-12px; z-index:12; min-width:148px; }
+.categoryMenu:last-child > div { right:0; left:auto; }
+.categoryPopover { background:#fff; border:1px solid var(--color-border); padding:6px 12px; }
+.categoryPopover a { display:flex; min-height:44px; align-items:center; font-size:13px; white-space:nowrap; }
+.categoryPopover a:hover, .categoryPopover a[aria-current], .group a:hover { text-decoration:underline; text-underline-offset:4px; }
+.group { display:grid; align-content:start; gap:8px; }
+.group p { font-weight:600; margin-bottom:4px; }
+.group a { display:flex; align-items:center; min-height:28px; }
+.desktopShop { position:static; display:flex; align-items:center; }
+.desktopShop > button { display:grid; height:44px; width:30px; place-items:center; }
+.desktopShop > div { position:absolute; top:100%; left:0; right:0; background:#fff; color:var(--color-text); border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border); }
+.mega { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:24px; max-width:var(--container-width); margin:auto; padding:28px var(--page-gutter) 22px; font-size:14px; }
+.megaFooter { grid-column:1/-1; display:flex; gap:24px; border-top:1px solid var(--color-border); padding-top:16px; }
+.searchDialog { position:fixed; top:78px; margin:0 auto; padding:24px; width:min(92vw,36rem); max-width:none; color:var(--color-text); }
+.searchDialog::backdrop { background:rgba(20,17,13,.35); }
+.searchDialog h2 { font-family:var(--font-display); font-size:28px; }
+.searchDialog header { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.searchDialog form { display:flex; align-items:stretch; margin-top:16px; gap:8px; }
+.searchDialog input { min-width:0; flex:1; padding:10px; border:1px solid var(--color-border); }
+.searchDialog header button { display:grid; min-width:44px; min-height:44px; place-items:center; }
+.searchDialog form button { padding:0 14px; background:var(--color-text); color:#fff; min-height:44px; }
+@media (max-width:560px) {
+  .categoryNav { justify-content:space-between; gap:4px; }
+  .categoryNav > a, .categoryMenu > button { min-height:46px; font-size:11px; gap:2px; }
+  .categoryMenu:nth-child(n+4) > div { right:0; left:auto; }
+}

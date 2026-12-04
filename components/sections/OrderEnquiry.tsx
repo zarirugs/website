@@ -190,7 +190,8 @@ function BagEnquiry() {
 }
 
 function CatalogueEnquiry() {
-  const { products, loading, error } = useCatalog();
+  const { products: catalogue, loading, error } = useCatalog();
+  const products = catalogue.filter((product) => !product.variants?.length);
   const [selectedSku, setSelectedSku] = useState("");
   const [quantity, setQuantity] = useState(1);
   const selectedProduct = products.find((product) => product.sku === selectedSku);

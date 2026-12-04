@@ -1,21 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ShoppingBag, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Heart, Search, ShoppingBag, UserRound, X } from "lucide-react";
 
 import { cn } from "@/lib/utils/cn";
 import Container from "../layout/Container";
 import MobileMenu from "./MobileMenu";
 import { useStore } from "@/components/store";
+import { visibleCategories, type ShopCategory } from "@/lib/store/shop-categories";
+import { ShopDisclosure, ShopLinks } from "./ShopNavigation";
+import styles from "./ShopNavigation.module.css";
 
 type NavbarProps = {
   surface?: "overlay" | "solid";
+  shopCategories?: readonly ShopCategory[];
 };
 
-export default function Navbar({ surface = "overlay" }: NavbarProps) {
+export default function Navbar({ surface = "overlay", shopCategories = visibleCategories() }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const { cart, ready, user } = useStore();
+  const searchDialog = useRef<HTMLDialogElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
   const isSolid = surface === "solid";
 
   useEffect(() => {
@@ -45,7 +51,17 @@ export default function Navbar({ surface = "overlay" }: NavbarProps) {
     >
       <Container>
         <nav className="grid h-[4.5rem] grid-cols-[1fr_auto_1fr] items-center md:h-24">
-          <MobileMenu />
+          <div className="flex items-center gap-2 md:gap-5">
+            <MobileMenu shopCategories={shopCategories} />
+            <div className="hidden items-center md:flex">
+              <ShopDisclosure label="Browse shop categories" hover className={styles.desktopShop} leading={<Link href="/shop" className="inline-flex h-11 items-center text-xs uppercase tracking-[0.14em]">Shop</Link>}>{(close) =>
+                <div className={styles.mega}>
+                  <ShopLinks categories={shopCategories} onNavigate={close} />
+                  <div className={styles.megaFooter}><Link href="/shop" onClick={close}>Explore all rugs</Link><Link href="/bespoke" onClick={close}>Bespoke</Link></div>
+                </div>
+              }</ShopDisclosure>
+            </div>
+          </div>
 
           <Link
             href="/"
@@ -55,7 +71,9 @@ export default function Navbar({ surface = "overlay" }: NavbarProps) {
             ZARI
           </Link>
 
-          <div className="col-start-3 flex items-center justify-self-end gap-4 text-[10px] uppercase tracking-[0.16em] sm:gap-6">
+          <div className="col-start-3 flex items-center justify-self-end gap-2 text-[10px] uppercase tracking-[0.16em] sm:gap-4">
+            <button className="grid h-11 w-8 place-items-center sm:w-10" aria-label="Search rugs" ref={searchTrigger} aria-haspopup="dialog" onClick={() => searchDialog.current?.showModal()}><Search size={18} strokeWidth={1.5} /></button>
+            <Link href={ready && !user ? "/login?next=%2Fwishlist" : "/wishlist"} className="grid h-11 w-8 place-items-center sm:w-10" aria-label="Saved pieces"><Heart size={18} strokeWidth={1.5} /></Link>
             <Link href={user ? "/account" : "/login"} className="hidden items-center gap-2 transition-opacity hover:opacity-60 sm:inline-flex">
               <UserRound size={16} strokeWidth={1.5} />
               <span>{user ? user.fullName.split(" ")[0] : "Sign in"}</span>
@@ -68,6 +86,13 @@ export default function Navbar({ surface = "overlay" }: NavbarProps) {
           </div>
         </nav>
       </Container>
+      <dialog ref={searchDialog} className={styles.searchDialog} onClose={() => searchTrigger.current?.focus()} aria-labelledby="header-search-heading" onClick={(event) => { if (event.target === event.currentTarget) searchDialog.current?.close(); }}>
+        <header><h2 id="header-search-heading">Search the collection</h2><button type="button" aria-label="Close search" onClick={() => searchDialog.current?.close()}><X size={20} /></button></header>
+        <form action="/shop" onSubmit={() => searchDialog.current?.close()}>
+          <input type="search" aria-label="Search by name, style or material" name="q" placeholder="Name, style or material" maxLength={100} autoFocus required />
+          <button>Search</button>
+        </form>
+      </dialog>
     </header>
   );
 }
