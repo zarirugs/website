@@ -2,21 +2,19 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 
 import Container from "@/components/layout/Container";
 import Section from "@/components/layout/Section";
 import { FadeIn } from "@/components/motion";
-import { type Collection } from "@/lib/data/collections";
+import { collections, type Collection } from "@/lib/data/collections";
 import styles from "./Shop.module.css";
-import ShopCatalogue from "@/components/store/ShopCatalogue";
 import { useCatalog } from "@/lib/store/use-catalog";
 import { mediaWidth, mediaSrcSet, previewMedia } from "@/lib/store/media";
 
 type ShopProps = {
   headingAs?: "h1" | "h2";
   headingLink?: boolean;
-  variant?: "carousel" | "catalogue";
 };
 
 type VisualAsset = Pick<Collection, "image" | "backgroundColor" | "imageFit" | "slug"> & {
@@ -55,8 +53,7 @@ function CollectionVisual({ collection, className }: { collection: VisualAsset; 
   );
 }
 
-function ShopCard({ collection }: { collection: Collection }) {
-  const destination = collection.slug ? `/collections/${encodeURIComponent(collection.slug)}` : "#order";
+function ShopCard({ collection, destination }: { collection: Collection; destination: string }) {
 
   return (
     <article className={styles.card} data-shop-card>
@@ -85,6 +82,11 @@ function ShopCard({ collection }: { collection: Collection }) {
 
 function CollectionGallery({ headingAs: Heading = "h2", headingLink = false }: ShopProps) {
   const { collections: catalog } = useCatalog();
+  const cards = [
+    { slug: "heritage", title: "Hand Knotted", subtitle: "Pattern and depth, built knot by knot.", destination: "/shop/craftsmanship/hand-knotted" },
+    { slug: "contemporary", title: "Hand Tufted", subtitle: "Sculptural forms and expressive surfaces.", destination: "/shop/craftsmanship/hand-tufted" },
+    { slug: "bespoke", title: "Bespoke", subtitle: "A commission shaped around your space.", destination: "/bespoke" },
+  ];
 
   return (
     <Section id="shop" className={styles.section}>
@@ -110,7 +112,10 @@ function CollectionGallery({ headingAs: Heading = "h2", headingLink = false }: S
         </FadeIn>
         <FadeIn>
           <div className={styles.gallery}>
-            {catalog.map((collection) => <ShopCard key={collection.id} collection={collection} />)}
+            {cards.map(({ slug, title, subtitle, destination }) => {
+              const visual = catalog.find((item) => item.slug === slug) ?? collections.find((item) => item.slug === slug);
+              return visual && <ShopCard key={slug} collection={{ ...visual, title, subtitle }} destination={destination} />;
+            })}
           </div>
         </FadeIn>
       </Container>
@@ -119,5 +124,5 @@ function CollectionGallery({ headingAs: Heading = "h2", headingLink = false }: S
 }
 
 export default function Shop(props: ShopProps) {
-  return props.variant === "catalogue" ? <Suspense fallback={<p role="status">Loading rugs…</p>}><ShopCatalogue /></Suspense> : <CollectionGallery {...props} />;
+  return <CollectionGallery {...props} />;
 }

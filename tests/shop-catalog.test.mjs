@@ -27,3 +27,15 @@ test('new arrivals and popularity use catalog evidence with stable ties', () => 
   assert.equal(sortProducts(products, 'popular')[0].sku, 'old');
   assert.deepEqual(sortProducts(products, 'featured'), products);
 });
+
+test('size, price and stock must match a single variant', () => {
+  const p = rug('a', null, { variants: [
+    { sku: 'a-small', size: '4 × 6 ft', pricePaise: 3000000, stock: 0 },
+    { sku: 'a-medium', size: '6 × 9 ft', pricePaise: 6000000, stock: 4 },
+    { sku: 'a-large', size: '8 × 10 ft', pricePaise: null, stock: 1 },
+  ] });
+  assert.equal(productMatches(p, { ...emptyFilters, size: ['4 × 6 ft'], availability: ['In stock'] }), false);
+  assert.equal(productMatches(p, { ...emptyFilters, size: ['6 × 9 ft'], price: ['Under ₹50,000'], availability: ['In stock'] }), false);
+  assert.equal(productMatches(p, { ...emptyFilters, size: ['4 × 6 ft', '6 × 9 ft'], price: ['₹50,000 – ₹1,00,000'], availability: ['In stock'] }), true);
+  assert.equal(productMatches(p, { ...emptyFilters, size: ['8 × 10 ft'], price: ['Price on request'], availability: ['In stock'] }), true);
+});

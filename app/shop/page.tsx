@@ -1,23 +1,17 @@
-import { getCatalog } from "@/lib/server/catalog";
-import { CatalogProvider } from "@/lib/store/use-catalog";
 import type { Metadata } from "next";
-import { Navbar } from "@/components/navigation";
-import { Footer, Shop } from "@/components/sections";
-import styles from "./page.module.css";
+import { getCatalog } from "@/lib/server/catalog";
+import { getShopPreview } from "@/lib/server/shop-preview";
+import ShopPageView from "./ShopPageView";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Shop Handwoven Rugs", alternates: { canonical: "/shop" }, description: "Explore Heritage, Contemporary and Bespoke rugs from ZARI. Find your piece by size, color, material and weave, crafted with care in Bhadohi, India." };
+export const metadata: Metadata = {
+  title: "The Rug Collection",
+  description: "Explore ZARI rugs by craftsmanship, design, material and room.",
+  alternates: { canonical: "/shop" },
+};
 
 export default async function ShopPage() {
-  const catalog = await getCatalog().catch(() => null);
-  return (
-    <>
-      <Navbar surface="solid" />
-      <CatalogProvider initialCatalog={catalog}><main className={styles.page}>
-        <Shop headingAs="h1" variant="catalogue" />
-      </main></CatalogProvider>
-      <Footer />
-    </>
-  );
+  const preview = await getShopPreview();
+  return <ShopPageView catalog={preview ?? await getCatalog().catch(() => null)} preview={Boolean(preview)} />;
 }

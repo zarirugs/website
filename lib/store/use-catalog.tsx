@@ -25,5 +25,5 @@ export function useCatalog() {
       .catch(() => { if (!controller.signal.aborted) { setError(true); setLoading(false); } });
     return () => controller.abort();
   }, [initial]);
-  return { ...catalog, loading, error };
+  return { ...(initial ?? catalog), loading: initial ? false : loading, error: initial ? false : error };
 }

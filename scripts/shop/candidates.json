@@ -1,0 +1,699 @@
+{
+  "featured": {
+    "all": [
+      "ZR-001",
+      "ZR-013",
+      "ZR-019",
+      "ZR-003",
+      "ZR-015",
+      "ZR-021",
+      "ZR-002",
+      "ZR-018",
+      "ZR-034",
+      "ZR-004",
+      "ZR-031",
+      "ZR-009"
+    ],
+    "hand-knotted": [
+      "ZR-001",
+      "ZR-002",
+      "ZR-003",
+      "ZR-004",
+      "ZR-005",
+      "ZR-006",
+      "ZR-009",
+      "ZR-011",
+      "ZR-013",
+      "ZR-014",
+      "ZR-015",
+      "ZR-018",
+      "ZR-019",
+      "ZR-016",
+      "ZR-020"
+    ],
+    "hand-tufted": [
+      "ZR-021",
+      "ZR-031",
+      "ZR-032",
+      "ZR-022",
+      "ZR-024",
+      "ZR-027",
+      "ZR-028",
+      "ZR-029",
+      "ZR-023",
+      "ZR-025",
+      "ZR-026",
+      "ZR-033",
+      "ZR-045",
+      "ZR-046",
+      "ZR-049"
+    ],
+    "traditional": [
+      "ZR-001",
+      "ZR-002",
+      "ZR-003",
+      "ZR-004",
+      "ZR-005",
+      "ZR-006",
+      "ZR-007",
+      "ZR-008",
+      "ZR-009",
+      "ZR-010",
+      "ZR-011",
+      "ZR-012"
+    ],
+    "abstract": [
+      "ZR-019",
+      "ZR-021",
+      "ZR-036",
+      "ZR-022",
+      "ZR-023",
+      "ZR-024",
+      "ZR-025",
+      "ZR-026",
+      "ZR-033",
+      "ZR-046",
+      "ZR-049",
+      "ZR-044",
+      "ZR-054",
+      "ZR-053",
+      "ZR-055"
+    ],
+    "minimalist": [
+      "ZR-013",
+      "ZR-018",
+      "ZR-027",
+      "ZR-028",
+      "ZR-029",
+      "ZR-039",
+      "ZR-041",
+      "ZR-042",
+      "ZR-043",
+      "ZR-047",
+      "ZR-045",
+      "ZR-050",
+      "ZR-048"
+    ],
+    "textured": [
+      "ZR-015",
+      "ZR-014",
+      "ZR-016",
+      "ZR-031",
+      "ZR-032",
+      "ZR-017",
+      "ZR-020",
+      "ZR-034",
+      "ZR-035",
+      "ZR-037",
+      "ZR-038",
+      "ZR-040",
+      "ZR-052"
+    ],
+    "wool": [
+      "ZR-001",
+      "ZR-002",
+      "ZR-003",
+      "ZR-004",
+      "ZR-005",
+      "ZR-013",
+      "ZR-014",
+      "ZR-015",
+      "ZR-019",
+      "ZR-021",
+      "ZR-031",
+      "ZR-032",
+      "ZR-028",
+      "ZR-018",
+      "ZR-016"
+    ],
+    "silk": [
+      "ZR-045",
+      "ZR-046",
+      "ZR-047",
+      "ZR-044",
+      "ZR-049",
+      "ZR-050",
+      "ZR-051",
+      "ZR-048",
+      "ZR-052",
+      "ZR-053",
+      "ZR-054",
+      "ZR-055"
+    ],
+    "natural-fibres": [
+      "ZR-034",
+      "ZR-035",
+      "ZR-036",
+      "ZR-037",
+      "ZR-038",
+      "ZR-039",
+      "ZR-040",
+      "ZR-041",
+      "ZR-042",
+      "ZR-043"
+    ],
+    "living-room": [
+      "ZR-001",
+      "ZR-002",
+      "ZR-003",
+      "ZR-004",
+      "ZR-005",
+      "ZR-006",
+      "ZR-013",
+      "ZR-019",
+      "ZR-021",
+      "ZR-034",
+      "ZR-018",
+      "ZR-036",
+      "ZR-016",
+      "ZR-046",
+      "ZR-049"
+    ],
+    "bedroom": [
+      "ZR-013",
+      "ZR-015",
+      "ZR-014",
+      "ZR-017",
+      "ZR-020",
+      "ZR-027",
+      "ZR-028",
+      "ZR-029",
+      "ZR-031",
+      "ZR-032",
+      "ZR-045",
+      "ZR-047",
+      "ZR-052"
+    ],
+    "dining-room": [
+      "ZR-002",
+      "ZR-005",
+      "ZR-006",
+      "ZR-004",
+      "ZR-009",
+      "ZR-008",
+      "ZR-007",
+      "ZR-021",
+      "ZR-028",
+      "ZR-027",
+      "ZR-013",
+      "ZR-010"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "ZR-001",
+      "name": "Muglai",
+      "sourceUrl": "https://bhadohirug.in/products/muglai-traditional-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Flagship heritage; place first, subject to macro and finishing review"
+    },
+    {
+      "id": "ZR-002",
+      "name": "Tree Motif",
+      "sourceUrl": "https://bhadohirug.in/products/traditional-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Distinctive tree motif and earthy palette; only one source photograph, commission more"
+    },
+    {
+      "id": "ZR-003",
+      "name": "Garden Green",
+      "sourceUrl": "https://bhadohirug.in/products/garden-green-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Garden-inspired heritage direction and green accent; confirm exact motif in contact sheet"
+    },
+    {
+      "id": "ZR-004",
+      "name": "Aprezo",
+      "sourceUrl": "https://bhadohirug.in/products/aprezo-classic-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Light-blue traditional composition; restrained counterpoint to warm heritage rugs"
+    },
+    {
+      "id": "ZR-005",
+      "name": "Vesa",
+      "sourceUrl": "https://bhadohirug.in/products/vesa-traditional-hand-knotted-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Blue/red heritage design; confirm knot density and finish rather than assuming high density"
+    },
+    {
+      "id": "ZR-006",
+      "name": "Stich",
+      "sourceUrl": "https://bhadohirug.in/products/stich-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Antique-inspired anchor for transitional rooms"
+    },
+    {
+      "id": "ZR-007",
+      "name": "Pristo",
+      "sourceUrl": "https://bhadohirug.in/products/pristo-traditional-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Blue traditional pattern; compare against Aprezo to avoid redundancy"
+    },
+    {
+      "id": "ZR-008",
+      "name": "Cinna",
+      "sourceUrl": "https://bhadohirug.in/products/cinna-classic-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Ornamental heritage pattern"
+    },
+    {
+      "id": "ZR-009",
+      "name": "Olive Green",
+      "sourceUrl": "https://bhadohirug.in/products/olive-green-classic-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Sage geometric heritage design; useful bridge between modern and classic rooms"
+    },
+    {
+      "id": "ZR-010",
+      "name": "Russet Glen",
+      "sourceUrl": "https://bhadohirug.in/products/russet-glen-traditional-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Rust centre and square format; confirm variants and suitable room scale"
+    },
+    {
+      "id": "ZR-011",
+      "name": "Graffiti",
+      "sourceUrl": "https://bhadohirug.in/products/graffiti-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Traditional pattern with distinctive character; confirm visual difference from other heritage pieces"
+    },
+    {
+      "id": "ZR-012",
+      "name": "Meshi",
+      "sourceUrl": "https://bhadohirug.in/products/meshi-hand-knotted-wool-rug",
+      "sourceCraft": "K?",
+      "sourceMaterial": "W",
+      "proposedDesign": "traditional",
+      "reviewNote": "Additional heritage candidate; source image wording conflicts with knotted title, verify construction"
+    },
+    {
+      "id": "ZR-013",
+      "name": "Ivory Sea",
+      "sourceUrl": "https://bhadohirug.in/products/ivory-sea-hand-knotted-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Neutral anchor and clean gallery opener"
+    },
+    {
+      "id": "ZR-014",
+      "name": "Hood",
+      "sourceUrl": "https://bhadohirug.in/products/hood-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "textured",
+      "reviewNote": "High-low linear texture; strong macro photography subject"
+    },
+    {
+      "id": "ZR-015",
+      "name": "D'ss Luxury",
+      "sourceUrl": "https://bhadohirug.in/products/dss-luxury-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "textured",
+      "reviewNote": "Sculpted high-low geometric surface; keep as signature texture"
+    },
+    {
+      "id": "ZR-016",
+      "name": "Metto",
+      "sourceUrl": "https://bhadohirug.in/products/metto-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "textured",
+      "reviewNote": "Beige wave design; verify physical pile relief before Texture placement"
+    },
+    {
+      "id": "ZR-017",
+      "name": "Arena",
+      "sourceUrl": "https://bhadohirug.in/products/arena-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "textured",
+      "reviewNote": "Plush yellow wool; restrained accent rather than another beige rug"
+    },
+    {
+      "id": "ZR-018",
+      "name": "Selva",
+      "sourceUrl": "https://bhadohirug.in/products/selva-hand-knotted-shaped-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "minimalist",
+      "reviewNote": "White shaped piece with blue border; distinctive silhouette"
+    },
+    {
+      "id": "ZR-019",
+      "name": "Wave Black",
+      "sourceUrl": "https://bhadohirug.in/products/wave-black-hand-knotted-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "High-contrast black/white waves; gallery statement"
+    },
+    {
+      "id": "ZR-020",
+      "name": "Astre Whirl",
+      "sourceUrl": "https://bhadohirug.in/products/astre-whirl-hand-knotted-round-wool-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "W",
+      "proposedDesign": "textured",
+      "reviewNote": "Round plush wool; verify texture relief and dimensions"
+    },
+    {
+      "id": "ZR-021",
+      "name": "Forida",
+      "sourceUrl": "https://bhadohirug.in/products/forida-abstract-hand-tufted-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "Beige abstract composition; softer counterpart to Wave Black"
+    },
+    {
+      "id": "ZR-022",
+      "name": "Novii",
+      "sourceUrl": "https://bhadohirug.in/products/novii-hand-tufted-wool-shaped-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "Organic silhouette; verify design and largest available size"
+    },
+    {
+      "id": "ZR-023",
+      "name": "Eoci",
+      "sourceUrl": "https://bhadohirug.in/products/eoci-wavy-hand-tufted-indian-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "Wavy visual direction; review full design before approving"
+    },
+    {
+      "id": "ZR-024",
+      "name": "Vog",
+      "sourceUrl": "https://bhadohirug.in/products/vog-abstract-hand-tufted-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "Expressive abstract wool; select if full-rug image meets brand standard"
+    },
+    {
+      "id": "ZR-025",
+      "name": "Crimson Leaf",
+      "sourceUrl": "https://bhadohirug.in/products/crimson-leaf-hand-tufted-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "Botanical/abstract accent; source collection lists as abstract, confirm image"
+    },
+    {
+      "id": "ZR-026",
+      "name": "Desert",
+      "sourceUrl": "https://bhadohirug.in/products/desert-hand-tufted-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "Potential earthy artistic contrast; confirm full design before approving"
+    },
+    {
+      "id": "ZR-027",
+      "name": "Luma",
+      "sourceUrl": "https://bhadohirug.in/products/luma-hand-tufted-indian-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Decorative border; controlled architectural simplicity"
+    },
+    {
+      "id": "ZR-028",
+      "name": "Mist Dark Brown",
+      "sourceUrl": "https://bhadohirug.in/products/mist-dark-brown-hand-tufted-indian-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Dark neutral balance; avoid all-ivory catalogue"
+    },
+    {
+      "id": "ZR-029",
+      "name": "Ombre Sage Green",
+      "sourceUrl": "https://bhadohirug.in/products/ombre-sage-green-hand-tufted-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "minimalist",
+      "reviewNote": "One soft gradient family; consolidate other colours as variants if applicable"
+    },
+    {
+      "id": "ZR-030",
+      "name": "Ombre Chocolate",
+      "sourceUrl": "https://bhadohirug.in/products/ombre-chocolate-hand-tufted-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Reserve colourway of ombre family; do not count twice if same design"
+    },
+    {
+      "id": "ZR-031",
+      "name": "Hi-Low",
+      "sourceUrl": "https://bhadohirug.in/products/hi-low-hand-tufted-shaped-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "textured",
+      "reviewNote": "Carved flowing lines and irregular silhouette; source lists 8/12 mm"
+    },
+    {
+      "id": "ZR-032",
+      "name": "Sitara",
+      "sourceUrl": "https://bhadohirug.in/products/sitara-hand-tufted-nz-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "textured",
+      "reviewNote": "Brown high-low pile; warm tactile alternative"
+    },
+    {
+      "id": "ZR-033",
+      "name": "Moss Green",
+      "sourceUrl": "https://bhadohirug.in/products/moss-green-hand-tufted-wool-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "W",
+      "proposedDesign": "abstract",
+      "reviewNote": "Green accent candidate; confirm composition and pattern in images"
+    },
+    {
+      "id": "ZR-034",
+      "name": "Mohin",
+      "sourceUrl": "https://bhadohirug.in/products/mohin-wool-and-jute-rug",
+      "sourceCraft": "V",
+      "sourceMaterial": "W+J",
+      "proposedDesign": "textured",
+      "reviewNote": "Flagship of natural materials; beige wool/jute, subtle abstract interest"
+    },
+    {
+      "id": "ZR-035",
+      "name": "Terra",
+      "sourceUrl": "https://bhadohirug.in/products/terra-handwoven-natural-jute-rug",
+      "sourceCraft": "V",
+      "sourceMaterial": "J",
+      "proposedDesign": "textured",
+      "reviewNote": "Natural weave and tactile surface"
+    },
+    {
+      "id": "ZR-036",
+      "name": "Petra",
+      "sourceUrl": "https://bhadohirug.in/products/petra-hand-knotted-jute-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "J",
+      "proposedDesign": "abstract",
+      "reviewNote": "Beige/black composition; sculptural graphic contrast"
+    },
+    {
+      "id": "ZR-037",
+      "name": "Nomadic",
+      "sourceUrl": "https://bhadohirug.in/products/nomadic-hand-knotted-jute-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "J",
+      "proposedDesign": "textured",
+      "reviewNote": "Brown/white natural construction; verify relief"
+    },
+    {
+      "id": "ZR-038",
+      "name": "Metko",
+      "sourceUrl": "https://bhadohirug.in/products/metko-hand-knotted-jute-rug",
+      "sourceCraft": "K",
+      "sourceMaterial": "J",
+      "proposedDesign": "textured",
+      "reviewNote": "Brown/beige weave; compare with Nomadic"
+    },
+    {
+      "id": "ZR-039",
+      "name": "Neutral Jute",
+      "sourceUrl": "https://bhadohirug.in/products/neutral-hand-woven-jute-rug",
+      "sourceCraft": "V",
+      "sourceMaterial": "J",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Neutral diamond pattern; quiet geometric foundation"
+    },
+    {
+      "id": "ZR-040",
+      "name": "Sahad",
+      "sourceUrl": "https://bhadohirug.in/products/sahad-pattern-hand-woven-jute-rug",
+      "sourceCraft": "V",
+      "sourceMaterial": "J",
+      "proposedDesign": "textured",
+      "reviewNote": "Neutral woven pattern; approve if sufficiently differentiated from Terra"
+    },
+    {
+      "id": "ZR-041",
+      "name": "Natural Jute",
+      "sourceUrl": "https://bhadohirug.in/products/natural-hand-woven-jute-rug",
+      "sourceCraft": "V",
+      "sourceMaterial": "J",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Plain natural anchor; check edge quality"
+    },
+    {
+      "id": "ZR-042",
+      "name": "Coca",
+      "sourceUrl": "https://bhadohirug.in/products/coca-hand-woven-jute-area-rug",
+      "sourceCraft": "V",
+      "sourceMaterial": "J",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Deep brown natural fibre option"
+    },
+    {
+      "id": "ZR-043",
+      "name": "Terracotta",
+      "sourceUrl": "https://bhadohirug.in/products/terracotta-hand-woven-jute-rug",
+      "sourceCraft": "V",
+      "sourceMaterial": "J",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Rust-red woven accent; limit warm accent repetition"
+    },
+    {
+      "id": "ZR-044",
+      "name": "Espoir Light",
+      "sourceUrl": "https://bhadohirug.in/products/espoir-light-wool-silk-rug",
+      "sourceCraft": "K?",
+      "sourceMaterial": "S?",
+      "proposedDesign": "abstract",
+      "reviewNote": "Cool grey statement; technical table says knotted, verify conflicting descriptions"
+    },
+    {
+      "id": "ZR-045",
+      "name": "Premium Ivory",
+      "sourceUrl": "https://bhadohirug.in/products/premium-ivory-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Off-white linear design; verify wool/silk proportions"
+    },
+    {
+      "id": "ZR-046",
+      "name": "Layra",
+      "sourceUrl": "https://bhadohirug.in/products/layra-tufted-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "abstract",
+      "reviewNote": "Wave design, elevated by fibre sheen if verified"
+    },
+    {
+      "id": "ZR-047",
+      "name": "Botic White",
+      "sourceUrl": "https://bhadohirug.in/products/botic-white-minimalist-hand-tufted-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Quiet white design; verify silk content"
+    },
+    {
+      "id": "ZR-048",
+      "name": "Slee",
+      "sourceUrl": "https://bhadohirug.in/products/slee-premium-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Light blue tonal alternative; older source snapshot, recheck current listing"
+    },
+    {
+      "id": "ZR-049",
+      "name": "Mesa",
+      "sourceUrl": "https://bhadohirug.in/products/mesa-shaped-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "abstract",
+      "reviewNote": "Shaped piece; confirm silhouette and fibre composition"
+    },
+    {
+      "id": "ZR-050",
+      "name": "Como Grey",
+      "sourceUrl": "https://bhadohirug.in/products/como-grey-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Grey foundation; prose mentions wool but table lists wool/silk, resolve"
+    },
+    {
+      "id": "ZR-051",
+      "name": "Classic",
+      "sourceUrl": "https://bhadohirug.in/products/classic-hand-tufted-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "minimalist",
+      "reviewNote": "Restrained blend option; check full pattern versus Premium Ivory"
+    },
+    {
+      "id": "ZR-052",
+      "name": "Hexi",
+      "sourceUrl": "https://bhadohirug.in/products/hexi-hand-tufted-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "textured",
+      "reviewNote": "Brown circular pattern; verify genuine silk and actual relief"
+    },
+    {
+      "id": "ZR-053",
+      "name": "Hexo",
+      "sourceUrl": "https://bhadohirug.in/products/hexo-hand-tufted-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "abstract",
+      "reviewNote": "Grey concentric and wavy graphic; check actual silk type"
+    },
+    {
+      "id": "ZR-054",
+      "name": "Brejsimo Flow",
+      "sourceUrl": "https://bhadohirug.in/products/brejsimo-flow-hand-tufted-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "abstract",
+      "reviewNote": "Flow-oriented accent; verify fibre and design"
+    },
+    {
+      "id": "ZR-055",
+      "name": "Nafiya",
+      "sourceUrl": "https://bhadohirug.in/products/nafiya-hand-tufted-wool-silk-rug",
+      "sourceCraft": "T",
+      "sourceMaterial": "S?",
+      "proposedDesign": "abstract",
+      "reviewNote": "Concentric round/oval presentation; reconcile shape with variants"
+    }
+  ]
+}
