@@ -16,7 +16,7 @@ export default async function BespokePage({ searchParams }: { searchParams: Prom
       <Link href="/shop" className="inline-block text-sm underline underline-offset-4">All Rugs</Link>
       <h1 className="display-font text-5xl leading-none md:text-6xl">Bespoke rugs</h1>
       <p className="max-w-[44ch] text-sm leading-relaxed text-neutral-600">Share the dimensions, palette and details you have in mind. Our atelier will discuss the design, materials and timing with you.</p>
-      <div className="relative hidden aspect-[3/2] overflow-hidden bg-neutral-100 md:block">
+      <div className="relative hidden aspect-[3/2] overflow-hidden bg-neutral-100 md:block [&_img]:scale-[1.06]">
         <RugImage src={collectionPhotography.bespoke} alt="A deep brown woven rug in a light-filled living room" eager sizes="50vw" />
       </div>
     </header>
