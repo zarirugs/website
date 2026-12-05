@@ -1,4 +1,5 @@
 import { catalogueDescription } from "@/lib/data/catalogue-copy";
+import { collectionPhotography } from "@/lib/data/collections";
 import { cache } from "react";
 import type { CatalogData } from "@/lib/store/catalog";
 import { isGenuineSilkLabel, type ShopVariant } from "@/lib/store/shop-catalog";
@@ -112,7 +113,7 @@ export const getCatalog = cache(async (): Promise<CatalogData> => {
       category.slug,
       (category.media_id && category.source_type
         ? publicMediaUrl({ id: category.media_id, source_type: category.source_type, image_url: category.image_url })
-        : null) || category.fallback_image_url || "/api/media/media-default-heritage",
+        : null) || category.fallback_image_url || collectionPhotography.heritage,
     ]));
 
     const catalog: CatalogData = { collections: categoriesResult.results.map((category) => ({

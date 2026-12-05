@@ -7,7 +7,7 @@ import { useState } from "react";
 import Container from "@/components/layout/Container";
 import Section from "@/components/layout/Section";
 import { FadeIn } from "@/components/motion";
-import { collections, type Collection } from "@/lib/data/collections";
+import { collectionPhotography, collections, type Collection } from "@/lib/data/collections";
 import styles from "./Shop.module.css";
 import { useCatalog } from "@/lib/store/use-catalog";
 import { mediaWidth, mediaSrcSet, previewMedia } from "@/lib/store/media";
@@ -43,7 +43,7 @@ function CollectionVisual({ collection, className }: { collection: VisualAsset; 
         <img
           alt=""
           src={previewMedia(mediaWidth(collection.image, 1200))}
-          srcSet={mediaSrcSet(collection.image)?.split(", ").map((entry) => previewMedia(entry)).join(", ")} sizes="(max-width: 640px) 100vw, 50vw" loading="lazy" decoding="async"
+          srcSet={mediaSrcSet(collection.image)?.split(", ").map((entry) => previewMedia(entry)).join(", ")} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" loading="lazy" decoding="async"
           className={styles.collectionVisualImage}
           data-fit={collection.imageFit ?? "contain"}
           onError={() => setFailed(true)}
@@ -84,7 +84,7 @@ function CollectionGallery({ headingAs: Heading = "h2", headingLink = false }: S
   const { collections: catalog } = useCatalog();
   const cards = [
     { slug: "heritage", title: "Hand Knotted", subtitle: "Pattern and depth, built knot by knot.", destination: "/shop/craftsmanship/hand-knotted" },
-    { slug: "contemporary", title: "Hand Tufted", subtitle: "Sculptural forms and expressive surfaces.", destination: "/shop/craftsmanship/hand-tufted" },
+    { slug: "contemporary", title: "Hand Tufted", subtitle: "Sculptural forms and expressive surfaces.", destination: "/shop/craftsmanship/hand-tufted", image: collectionPhotography.handTufted },
     { slug: "bespoke", title: "Bespoke", subtitle: "A commission shaped around your space.", destination: "/bespoke" },
   ];
 
@@ -112,9 +112,9 @@ function CollectionGallery({ headingAs: Heading = "h2", headingLink = false }: S
         </FadeIn>
         <FadeIn>
           <div className={styles.gallery}>
-            {cards.map(({ slug, title, subtitle, destination }) => {
+            {cards.map(({ slug, title, subtitle, destination, image }) => {
               const visual = catalog.find((item) => item.slug === slug) ?? collections.find((item) => item.slug === slug);
-              return visual && <ShopCard key={slug} collection={{ ...visual, title, subtitle }} destination={destination} />;
+              return visual && <ShopCard key={slug} collection={{ ...visual, title, subtitle, image: image ?? visual.image }} destination={destination} />;
             })}
           </div>
         </FadeIn>

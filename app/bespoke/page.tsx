@@ -3,6 +3,7 @@ import { Navbar } from "@/components/navigation";
 import { Footer } from "@/components/sections";
 import BespokeForm from "@/components/store/BespokeForm";
 import RugImage from "@/components/store/RugImage";
+import { collectionPhotography } from "@/lib/data/collections";
 
 export const metadata = { title: "Bespoke rugs", description: "Speak with the ZARI atelier about a rug made for your space.", alternates: { canonical: "/bespoke" } };
 
@@ -16,7 +17,7 @@ export default async function BespokePage({ searchParams }: { searchParams: Prom
       <h1 className="display-font text-5xl leading-none md:text-6xl">Bespoke rugs</h1>
       <p className="max-w-[44ch] text-sm leading-relaxed text-neutral-600">Share the dimensions, palette and details you have in mind. Our atelier will discuss the design, materials and timing with you.</p>
       <div className="relative hidden aspect-[3/2] overflow-hidden bg-neutral-100 md:block">
-        <RugImage src="/api/media/media-default-bespoke" alt="ZARI bespoke collection photograph" eager sizes="50vw" />
+        <RugImage src={collectionPhotography.bespoke} alt="A deep brown woven rug in a light-filled living room" eager sizes="50vw" />
       </div>
     </header>
     <BespokeForm piece={piece} reference={reference} />
