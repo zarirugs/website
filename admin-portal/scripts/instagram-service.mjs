@@ -31,8 +31,10 @@ async function request(key, scope, path, options = {}) {
 }
 
 function requestId(body) {
+  const fields = [body.title, body.caption, body.mediaUrl, body.mediaType, body.category, body.publishAt];
+  if (body.destination === "facebook" || body.destination === "both") fields.push(body.destination, Boolean(body.isAiGenerated));
   const hash = createHash("sha256")
-    .update(JSON.stringify([body.title, body.caption, body.mediaUrl, body.mediaType, body.category, body.publishAt]))
+    .update(JSON.stringify(fields))
     .digest();
   hash[6] = (hash[6] & 0x0f) | 0x80;
   hash[8] = (hash[8] & 0x3f) | 0x80;
@@ -41,15 +43,19 @@ function requestId(body) {
 }
 
 async function main([action, arg, title]) {
-  const usage = "Usage: instagram-service.mjs list [title] | upload FILE TITLE | schedule REQUEST.json";
-  if (!["list", "upload", "schedule"].includes(action) || (action !== "list" && !arg) || (action === "upload" && !title)) {
+  const usage = "Usage: instagram-service.mjs list [title] | list-facebook [title] | upload FILE TITLE | schedule REQUEST.json";
+  const list = action === "list" || action === "list-facebook";
+  if (!["list", "list-facebook", "upload", "schedule"].includes(action) || (!list && !arg) || (action === "upload" && !title)) {
     throw new Error(usage);
   }
   if (((await stat(keyFile)).mode & 0o077) !== 0) throw new Error("The Instagram private key requires permissions 0600.");
   const key = createPrivateKey(await readFile(keyFile));
-  if (action === "list") {
-    const search = arg ? "?" + new URLSearchParams({ title: arg }) : "";
-    return request(key, "queue:read", "/publish" + search);
+  if (list) {
+    const params = new URLSearchParams();
+    if (arg) params.set("title", arg);
+    if (action === "list-facebook") params.set("platform", "facebook");
+    return request(key, action === "list-facebook" ? "queue:facebook:read" : "queue:read",
+      "/publish" + (params.size ? "?" + params : ""));
   }
   if (action === "upload") {
     const type = /\.mp4$/i.test(arg) ? "video/mp4" : /\.jpe?g$/i.test(arg) ? "image/jpeg" : null;
@@ -63,7 +69,8 @@ async function main([action, arg, title]) {
     return request(key, "media:upload", "/media", { method: "POST", body: form });
   }
   const body = { ...JSON.parse(await readFile(arg, "utf8")), action: "schedule" };
-  return request(key, "queue:schedule", "/publish", {
+  const scope = body.destination === "facebook" || body.destination === "both" ? "queue:facebook:schedule" : "queue:schedule";
+  return request(key, scope, "/publish", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Idempotency-Key": requestId(body) },
     body: JSON.stringify(body),

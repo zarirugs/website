@@ -3,7 +3,7 @@ import "server-only";
 import { base64ToBytes, stringToBytes } from "@/lib/server/crypto";
 import { instagramServiceAccount } from "@/lib/server/instagram-service-account";
 
-type Scope = "queue:read" | "media:upload" | "queue:schedule";
+type Scope = "queue:read" | "media:upload" | "queue:schedule" | "queue:facebook:read" | "queue:facebook:schedule";
 const audience = "https://admin.zarirugs.com/api/instagram";
 const maxLifetime = 300;
 

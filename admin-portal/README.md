@@ -15,23 +15,30 @@ npx wrangler r2 bucket create zari-media --location apac
 
 Both the storefront and this portal declare the same `ZARI_MEDIA` bucket binding. The deployment workflow applies `0005_site_media_library.sql` automatically.
 
-## Instagram publishing
+## Social publishing
 
-The Instagram workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Edit schedule** to update the title, caption, media, category, or publishing time. **Cancel schedule** removes the post from the publishing queue and frees its weekly slot. The post stays in the **Cancelled** filter and publishing activity. Once a publish request has reached Instagram, use the publishing activity to check its progress.
+The Social publishing workspace stores the schedule in D1 and runs publishing in the private `zari-instagram-publisher` Worker. Its one-minute cron checks for due approval records and resumes Meta media containers before retrying a publication. Use **Edit schedule** to update the title, caption, media, category, or publishing time. **Cancel schedule** removes the post from the publishing queue and frees its weekly slot. The post stays in the **Cancelled** filter and publishing activity. Once a publish request has reached Instagram, use the publishing activity to check its progress.
 
-The portal allows multiple posts on the same day. Each Monday–Sunday week in IST has four total posts and up to two trend posts. Education can use any remaining weekly capacity. The Worker checks the live feed against the total cap.
+The portal allows multiple posts on the same day. Each Monday–Sunday week in IST has four Instagram posts and up to two Instagram trend posts. Education can use any remaining weekly capacity. The Worker checks the live feed against the total cap.
 
-### Instagram service account
+### Facebook Page connection
 
-The `codex-instagram` service account can read the Instagram queue, upload Instagram media, and schedule new posts. It uses short-lived, action-scoped signatures. Admin sign-in is required to edit or cancel schedules and retry publication.
+The Facebook option becomes available after the publisher verifies the configured Page. Use a Page access token with `pages_show_list`, `pages_read_engagement`, and `pages_manage_posts` from a Meta app authorized for that Page. Store the Page's Graph ID and long-lived Page access token as `FACEBOOK_PAGE_ID` and `FACEBOOK_PAGE_ACCESS_TOKEN` on `zari-instagram-publisher` in Cloudflare. The Worker checks new credentials automatically. The portal's **Check Facebook connection** button requests another check.
+
+Select **Instagram**, **Facebook**, or **Instagram and Facebook** when scheduling. The shared media uploads once. Each destination keeps its own time, status, edit, cancel and retry controls. For Facebook Reels, select the AI disclosure when the video was created or edited with AI. A Facebook photo with an uncertain publishing response needs a Page feed check before scheduling another copy.
+
+### Publishing service account
+
+The `codex-instagram` service account can read both queues, upload media, and schedule new posts. It uses short-lived, action-scoped signatures. Admin sign-in is required to edit or cancel schedules and retry publication.
 
 ```sh
 node scripts/instagram-service.mjs list "Post title"
+node scripts/instagram-service.mjs list-facebook "Post title"
 node scripts/instagram-service.mjs upload /path/to/reel.mp4 "Post title"
 node scripts/instagram-service.mjs schedule /path/to/request.json
 ```
 
-The schedule JSON takes `title`, `caption`, `mediaUrl` (from the upload), `publishAt` (IST as `YYYY-MM-DDTHH:mm`), `mediaType` (`REELS` or `IMAGE`), and `category` (`education` or `trend`). Scheduling the same request through the CLI returns the original post ID.
+The schedule JSON takes `title`, `caption`, `mediaUrl` (from the upload), `publishAt` (IST as `YYYY-MM-DDTHH:mm`), `mediaType` (`REELS` or `IMAGE`), and `category` (`education` or `trend`). Set `destination` to `facebook` or `both` to include Facebook and `isAiGenerated` to `true` when applicable. Instagram is the default. Scheduling the same request through the CLI returns the original destination post IDs.
 
 The CLI reads the private key from `~/.config/zarirugs/instagram-codex.pem` with mode 0600. Set `ZARI_INSTAGRAM_KEY` to use another private key path. Replace the registered public key in `lib/server/instagram-service-account.ts` and redeploy to rotate the credential.
 

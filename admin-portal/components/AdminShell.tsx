@@ -15,7 +15,7 @@ const navigation = [
   ["categories", "Collections", "02"],
   ["media", "Media library", "03"],
   ["orders", "Order desk", "04"],
-  ["instagram", "Instagram", "05"],
+  ["instagram", "Social publishing", "05"],
 ] as const;
 
 export default function AdminShell({
