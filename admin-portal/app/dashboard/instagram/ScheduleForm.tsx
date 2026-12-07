@@ -4,6 +4,7 @@ import { type FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { requestJson } from "@/lib/client/api";
 import layout from "@/components/workspace.module.css";
+import type { Destination, Platform } from "@/lib/server/instagram-cloudflare";
 import styles from "./instagram.module.css";
 
 type ScheduledPost = {
@@ -14,6 +15,8 @@ type ScheduledPost = {
   mediaType: string;
   contentCategory?: string;
   publishAt: string;
+  platform: Platform;
+  isAiGenerated: boolean;
 };
 
 const indiaTime = new Intl.DateTimeFormat("sv-SE", {
@@ -21,12 +24,19 @@ const indiaTime = new Intl.DateTimeFormat("sv-SE", {
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
 
-export default function ScheduleForm({ post }: { post?: ScheduledPost }) {
+export default function ScheduleForm({ post, instagramReady = true, facebookReady = false }: {
+  post?: ScheduledPost;
+  instagramReady?: boolean;
+  facebookReady?: boolean;
+}) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ error: boolean; text: string }>();
   const [draftMediaUrl, setDraftMediaUrl] = useState<string>();
+  const initialDestination = post?.platform ?? (instagramReady ? "instagram" : "facebook");
+  const [destination, setDestination] = useState<Destination>(initialDestination);
+  const [type, setType] = useState(post?.mediaType ?? "REELS");
   const [date, time] = post ? indiaTime.format(new Date(post.publishAt)).split(" ") : ["", "19:30"];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -52,11 +62,16 @@ export default function ScheduleForm({ post }: { post?: ScheduledPost }) {
         setDraftMediaUrl(mediaUrl);
         if (fileInput.current) fileInput.current.value = "";
       }
-      const payload = { action: post ? "edit" : "schedule", postId: post?.id, title, publishAt, mediaUrl, mediaType,
-        category: form.get("category"), caption: form.get("caption") };
+      const payload = { action: post ? "edit" : "schedule", postId: post?.id, title, publishAt, mediaUrl, mediaType, destination,
+        isAiGenerated: form.get("isAiGenerated") === "on", category: form.get("category"), caption: form.get("caption") };
       await requestJson("/api/instagram/publish", { method: "POST", body: JSON.stringify(payload) });
-      setFeedback({ error: false, text: post ? "Schedule updated." : "Post approved and scheduled." });
-      if (!post) formElement.reset();
+      const target = destination === "both" ? "Instagram and Facebook" : destination === "facebook" ? "Facebook" : "Instagram";
+      setFeedback({ error: false, text: post ? `${target} schedule updated.` : `Approved and scheduled for ${target}.` });
+      if (!post) {
+        formElement.reset();
+        setType("REELS");
+        setDestination(initialDestination);
+      }
       setDraftMediaUrl(post ? mediaUrl : undefined);
       router.refresh();
     } catch (error) {
@@ -71,9 +86,20 @@ export default function ScheduleForm({ post }: { post?: ScheduledPost }) {
       <summary>{post ? "Edit schedule" : "Schedule a post"}</summary>
       <form onSubmit={(event) => void submit(event)}>
         <fieldset disabled={pending} className={styles.scheduleFields}>
+          {!post && (
+            <label className={layout.field}>Publish to
+              <select value={destination} onChange={(event) => setDestination(event.target.value as Destination)}>
+                <option value="instagram" disabled={!instagramReady}>Instagram</option>
+                <option value="facebook" disabled={!facebookReady}>Facebook</option>
+                <option value="both" disabled={!instagramReady || !facebookReady}>Instagram and Facebook</option>
+              </select>
+            </label>
+          )}
           <label className={layout.field}>Post title<input name="title" defaultValue={post?.title} maxLength={120} required /></label>
           <label className={layout.field}>Type
-            <select name="mediaType" defaultValue={post?.mediaType ?? "REELS"}><option value="REELS">Reel</option><option value="IMAGE">Photo</option></select>
+            <select name="mediaType" value={type} onChange={(event) => setType(event.target.value)}>
+              <option value="REELS">Reel</option><option value="IMAGE">Photo</option>
+            </select>
           </label>
           <label className={layout.field}>Category
             <select name="category" defaultValue={post?.contentCategory ?? "education"}><option value="education">Education</option><option value="trend">Trend</option></select>
@@ -86,6 +112,12 @@ export default function ScheduleForm({ post }: { post?: ScheduledPost }) {
               onChange={(event) => setDraftMediaUrl(event.target.value)} />
           </label>
           <label className={layout.field}>Caption<textarea name="caption" defaultValue={post?.caption} required maxLength={2200} rows={4} /></label>
+          {destination !== "instagram" && (
+            <div className={styles.note}>
+              <p>Facebook publishes this content publicly on the connected Page.</p>
+              {type === "REELS" && <label><input type="checkbox" name="isAiGenerated" defaultChecked={post?.isAiGenerated} /> Reel created or edited with AI</label>}
+            </div>
+          )}
           <label className={layout.field}>Date in India<input name="date" type="date" defaultValue={date} required /></label>
           <label className={layout.field}>Time in IST<input name="time" type="time" defaultValue={time} required /></label>
         </fieldset>

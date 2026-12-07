@@ -7,12 +7,12 @@ import layout from "@/components/workspace.module.css";
 import { getAuthenticatedAdmin } from "@/lib/server/auth";
 import { getDatabase } from "@/lib/server/database";
 import { getInstagramDashboard, instagramRunUrl, type PostStatus } from "@/lib/server/instagram";
-import { getCloudflareInstagramDashboard, getInstagramRuntime } from "@/lib/server/instagram-cloudflare";
+import { getCloudflareInstagramDashboard, getFacebookRuntime, getInstagramRuntime } from "@/lib/server/instagram-cloudflare";
 import PublishAction from "./PublishAction";
 import ScheduleForm from "./ScheduleForm";
 import styles from "./instagram.module.css";
 
-export const metadata = { title: "Instagram | ZARI Operations" };
+export const metadata = { title: "Social publishing | ZARI Operations" };
 
 const date = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -59,6 +59,7 @@ function matches(post: Post, filter: keyof typeof filters) {
 
 function PostCard({ post }: { post: Post }) {
   const isCloudflare = "title" in post;
+  const platform = isCloudflare && post.platform === "facebook" ? "Facebook" : "Instagram";
   const name = isCloudflare ? post.title : post.id.replace(/^\d{4}-\d{2}-\d{2}-/, "").replaceAll("-", " ");
   const hasIssue = attention.has(post.label);
   const attempt = !isCloudflare ? post.attempt : undefined;
@@ -69,7 +70,7 @@ function PostCard({ post }: { post: Post }) {
     <article className={styles.post}>
       <div className={styles.postHeading}>
         <div>
-          <p className={styles.postType}>{post.mediaType === "REELS" ? "Reel" : "Photo"}
+          <p className={styles.postType}>{platform} · {post.mediaType === "REELS" ? "Reel" : "Photo"}
             {post.contentCategory && <> · {post.contentCategory}</>}
           </p>
           <h3>{name}</h3>
@@ -96,11 +97,12 @@ function PostCard({ post }: { post: Post }) {
         <p>{post.caption}</p>
       </details>
       {mediaUrl && <a className={styles.media} href={mediaUrl} target="_blank" rel="noreferrer">View media ↗</a>}
-      {isCloudflare && post.canRetry && <PublishAction postId={post.id} />}
+      {isCloudflare && post.publishedUrl && <a className={styles.media} href={post.publishedUrl} target="_blank" rel="noreferrer">View Facebook post ↗</a>}
+      {isCloudflare && post.canRetry && <PublishAction postId={post.id} platform={post.platform} />}
       {isCloudflare && post.canEdit && (
         <>
           <ScheduleForm post={post} />
-          <PublishAction postId={post.id} action="cancel" />
+          <PublishAction postId={post.id} action="cancel" platform={post.platform} />
         </>
       )}
     </article>
@@ -118,11 +120,13 @@ export default async function InstagramPage({ searchParams }: {
   );
   if (!admin) redirect("/login?next=instagram");
 
-  const [{ filter }, runtime] = await Promise.all([searchParams, getInstagramRuntime(database)]);
-  const cloudflare = runtime?.enabled ? await getCloudflareInstagramDashboard(database) : null;
+  const [{ filter }, runtime, facebook] = await Promise.all([searchParams, getInstagramRuntime(database), getFacebookRuntime(database)]);
+  const instagramReady = Boolean(runtime?.enabled);
+  const facebookReady = facebook?.connection === "connected";
+  const cloudflare = instagramReady || facebookReady || facebook?.checked_at ? await getCloudflareInstagramDashboard(database) : null;
   const dashboard = cloudflare ? null : await getInstagramDashboard();
   const queue = cloudflare?.posts ?? dashboard?.posts;
-  const checkedAt = runtime?.enabled ? runtime.last_tick : dashboard?.checkedAt;
+  const checkedAt = instagramReady ? runtime?.last_tick : facebook?.checked_at ?? dashboard?.checkedAt;
   const selected = filter && Object.hasOwn(filters, filter) ? filter as keyof typeof filters : "active";
   const posts = queue?.filter((post) => matches(post, selected)).sort((a, b) => {
     const dates = Date.parse(a.publishAt) - Date.parse(b.publishAt);
@@ -133,10 +137,13 @@ export default async function InstagramPage({ searchParams }: {
     <AdminShell admin={admin} active="instagram">
       <header className={layout.header}>
         <div>
-          <h1>Instagram publishing</h1>
-          <p className={layout.intro}>@zarirugs · All times in India Standard Time</p>
+          <h1>Social publishing</h1>
+          <p className={layout.intro}>All times in India Standard Time</p>
         </div>
-        {cloudflare && <div className={layout.headerActions}><PublishAction /><PublishAction action="check" /></div>}
+        <div className={layout.headerActions}>
+          {instagramReady && <><PublishAction /><PublishAction action="check" /></>}
+          <PublishAction action="check" platform="facebook" />
+        </div>
       </header>
 
       {cloudflare && runtime && (
@@ -146,9 +153,13 @@ export default async function InstagramPage({ searchParams }: {
             {runtime.connection_error && <> {runtime.connection_error}</>}
             {runtime.expires_at && <> Token expires <DateTime value={runtime.expires_at} />.</>}
           </p>
-          <ScheduleForm />
         </>
       )}
+      <p className={facebook?.connection_error ? styles.notice : styles.note} role="status">
+        {facebookReady ? `Facebook connected${facebook.page_name ? ` · ${facebook.page_name}` : ""}.` : facebook?.connection_error ? "Facebook connection needs attention." : "Facebook Page connection pending."}
+        {facebook?.connection_error && <> {facebook.connection_error}</>}
+      </p>
+      {(instagramReady || facebookReady) && <ScheduleForm instagramReady={instagramReady} facebookReady={facebookReady} />}
       {!cloudflare && <p className={styles.notice} role="status">
         Cloudflare publisher setup is in progress.
         {runtime?.connection === "connected" && <> Instagram is connected.</>}
@@ -176,7 +187,7 @@ export default async function InstagramPage({ searchParams }: {
         </div>
         {queue && (
           <>
-            <nav className={styles.filters} aria-label="Filter Instagram posts">
+            <nav className={styles.filters} aria-label="Filter posts">
               {(Object.keys(filters) as (keyof typeof filters)[]).map((key) => (
                 <Link href={key === "active" ? route : `${route}?filter=${key}`} key={key}
                   aria-current={selected === key ? "page" : undefined} prefetch={false}>
@@ -198,7 +209,7 @@ export default async function InstagramPage({ searchParams }: {
             {cloudflare.events.map((event) => (
               <li key={event.id}>
                 <div><DateTime value={event.happened_at} />
-                  <span className={styles.note}>{event.title ?? "Instagram connection"}{event.message && <> · {event.message}</>}</span>
+                  <span className={styles.note}>{event.platform === "facebook" ? "Facebook · " : "Instagram · "}{event.title ?? "Connection"}{event.message && <> · {event.message}</>}</span>
                 </div>
                 <span className={styles.badge} data-tone={event.state === "failed" ? "alert" : "neutral"}>{event.state}</span>
               </li>

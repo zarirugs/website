@@ -1,3 +1,4 @@
+import { tickFacebook } from "./facebook.mjs";
 import { createHash } from "node:crypto";
 import { checkAccount, currentToken, MetaError, publishingLimit, renewToken, requestMeta, verifyMedia } from "./meta.mjs";
 
@@ -111,7 +112,7 @@ async function runWithLease(env, state, now) {
   if (!state.enabled || state.connection === "failed") return;
 
   const post = await db.prepare(`SELECT * FROM instagram_posts
-    WHERE state IN ('scheduled','processing','deferred') AND publish_at<=? AND next_attempt<=?
+    WHERE platform='instagram' AND state IN ('scheduled','processing','deferred') AND publish_at<=? AND next_attempt<=?
     ORDER BY CASE WHEN container_id IS NULL THEN 1 ELSE 0 END, retry_requested IS NULL, retry_requested, publish_at, id LIMIT 1`)
     .bind(timestamp(now), now).first();
   if (!post) return;
@@ -152,7 +153,13 @@ export async function tick(env, now = Date.now()) {
 
 const worker = {
   async scheduled(_event, env) {
-    await tick(env);
+    const results = await Promise.allSettled([tick(env), tickFacebook(env)]);
+    for (const [index, result] of results.entries()) {
+      if (result.status === "rejected") console.error(JSON.stringify({
+        event: index === 0 ? "instagram_tick_error" : "facebook_tick_error", name: result.reason?.name,
+      }));
+    }
+    if (results.some((result) => result.status === "rejected")) throw new Error("A social publishing check failed.");
   },
   fetch() {
     return new Response(null, { status: 404 });
