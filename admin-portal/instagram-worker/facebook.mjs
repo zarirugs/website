@@ -27,7 +27,7 @@ function options(env) {
 async function request(config, url, init) {
   const response = await fetch(url, {
     ...init,
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(15_000),
     headers: { Authorization: `OAuth ${config.token}`, ...init?.headers },
   });

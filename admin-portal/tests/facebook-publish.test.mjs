@@ -27,6 +27,7 @@ function seed(sqlite, id, platform, type, at = when) {
 
 function mockGraph(t, handler, pageId = "123") {
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(options.redirect, "manual");
     url = new URL(url);
     if (url.hostname === "zarirugs.com") return new Response(null, { headers: {
       "Content-Type": url.pathname.endsWith(".mp4") ? "video/mp4" : "image/jpeg",
