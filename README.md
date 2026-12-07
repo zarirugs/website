@@ -164,3 +164,7 @@ limits with expiring hashed network keys, supplementing deployment WAF rules.
 Run `npm run test:store` for catalogue, enquiry, account privacy, stock concurrency,
 guest bag, newsletter, telemetry and SEO regressions. CI validation and deployment
 both use Node 24.
+
+## Zari Studio
+
+The room-photo recommendation feature is independently gated by `STUDIO_ENABLED`. See [Zari Studio setup](docs/studio/README.md) for the local mock, catalogue enrichment, tests and Cloudflare rollout.

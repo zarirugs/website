@@ -8,3 +8,15 @@
     padding-top: 6rem;
   }
 }
+
+.studioLink {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: .55rem var(--page-gutter);
+  text-align: right;
+  font-size: .77rem;
+}
+.studioLink a {
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}

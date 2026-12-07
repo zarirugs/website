@@ -1,0 +1,309 @@
+{
+  "ZR-001": {
+    "image_sha256": "aacd3dcae05eee915c0d381a11ac17cad7bc6e82969318eb08e5d4d429654530",
+    "design": {
+      "design_category": "traditional",
+      "palette_hex": [
+        "#8D8968",
+        "#733F35",
+        "#514B3B"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "high",
+      "texture_intensity": "medium",
+      "visual_weight": "heavy",
+      "compatible_styles": [
+        "traditional_indian",
+        "eclectic",
+        "luxury_contemporary"
+      ]
+    }
+  },
+  "ZR-003": {
+    "image_sha256": "47f181112f5729c475a7abead5984c88b446776927f2c818398e68011b0ae80b",
+    "design": {
+      "design_category": "traditional",
+      "palette_hex": [
+        "#647953",
+        "#9BAF91",
+        "#D4DED0"
+      ],
+      "colour_temperature": "cool",
+      "pattern_intensity": "high",
+      "texture_intensity": "medium",
+      "visual_weight": "medium",
+      "compatible_styles": [
+        "traditional_indian",
+        "eclectic",
+        "bohemian"
+      ]
+    }
+  },
+  "ZR-004": {
+    "image_sha256": "a40bc3982f2ff906f86829cc696131748e9aee7026e38b00bfedcb66cb034647",
+    "design": {
+      "design_category": "traditional",
+      "palette_hex": [
+        "#9FAFBF",
+        "#CFD4CF",
+        "#52677D"
+      ],
+      "colour_temperature": "cool",
+      "pattern_intensity": "high",
+      "texture_intensity": "medium",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "traditional_indian",
+        "eclectic",
+        "luxury_contemporary",
+        "contemporary"
+      ]
+    }
+  },
+  "ZR-009": {
+    "image_sha256": "1baa020baac2faaf25202c0150035342d27f31bd2184009396e7e27a5e0d4bbe",
+    "design": {
+      "design_category": "traditional",
+      "palette_hex": [
+        "#898963",
+        "#D6D1B9",
+        "#A9A479"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "high",
+      "texture_intensity": "medium",
+      "visual_weight": "medium",
+      "compatible_styles": [
+        "traditional_indian",
+        "bohemian",
+        "eclectic"
+      ]
+    }
+  },
+  "ZR-013": {
+    "image_sha256": "19e3037ffa32fbcbaf25e635a9eb5978671f355ad80f67547e07fb6b8dc63135",
+    "design": {
+      "design_category": "minimalist",
+      "palette_hex": [
+        "#DFD9C9",
+        "#BFB8AA"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "low",
+      "texture_intensity": "medium",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "minimalist",
+        "japandi",
+        "scandinavian",
+        "contemporary",
+        "modern"
+      ]
+    }
+  },
+  "ZR-014": {
+    "image_sha256": "2f918a8e20064232f41cef9349a505a82638c9d6c1e195539a127d54e2d004f3",
+    "design": {
+      "design_category": "textured",
+      "palette_hex": [
+        "#D7D0BE",
+        "#A69D8E",
+        "#857C72"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "medium",
+      "texture_intensity": "high",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "japandi",
+        "scandinavian",
+        "contemporary",
+        "modern"
+      ]
+    }
+  },
+  "ZR-015": {
+    "image_sha256": "3ea8dfdf0e9c4cf4b9fd20f00b6a520d077a46b74fa578d75e6ce92e23bb3a87",
+    "design": {
+      "design_category": "textured",
+      "palette_hex": [
+        "#CDC0A9",
+        "#DDD1BB"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "low",
+      "texture_intensity": "high",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "luxury_contemporary",
+        "japandi",
+        "minimalist",
+        "contemporary"
+      ]
+    }
+  },
+  "ZR-018": {
+    "image_sha256": "07839d019a1b6cb859aa3f2727fcfc7b0e1797bd73cab43a240ac9e7a206fd55",
+    "design": {
+      "design_category": "minimalist",
+      "palette_hex": [
+        "#DFE3EA",
+        "#394963",
+        "#A6B3C9"
+      ],
+      "colour_temperature": "cool",
+      "pattern_intensity": "low",
+      "texture_intensity": "low",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "modern",
+        "minimalist",
+        "contemporary",
+        "eclectic"
+      ]
+    }
+  },
+  "ZR-019": {
+    "image_sha256": "71b1b8d96fa4c9c591647c0cb75964e56509c6732640c30d332f3621a142a815",
+    "design": {
+      "design_category": "abstract",
+      "palette_hex": [
+        "#30323A",
+        "#757B86"
+      ],
+      "colour_temperature": "cool",
+      "pattern_intensity": "medium",
+      "texture_intensity": "high",
+      "visual_weight": "heavy",
+      "compatible_styles": [
+        "modern",
+        "industrial",
+        "luxury_contemporary",
+        "contemporary"
+      ]
+    }
+  },
+  "ZR-021": {
+    "image_sha256": "cd2e4c370fbf4db9d131707f4d08a9b6730ced903377e1df342255aba108a313",
+    "design": {
+      "design_category": "abstract",
+      "palette_hex": [
+        "#C9B8A4",
+        "#B19B88",
+        "#8B7765"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "low",
+      "texture_intensity": "low",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "minimalist",
+        "japandi",
+        "modern",
+        "contemporary"
+      ]
+    }
+  },
+  "ZR-022": {
+    "image_sha256": "f282085e427b2b031fb7d5d69dccaf1b1ed7c2edfcfd0ef01df4ccb57081cc2c",
+    "design": {
+      "design_category": "abstract",
+      "palette_hex": [
+        "#6492A8",
+        "#2F5677",
+        "#B8C8AE"
+      ],
+      "colour_temperature": "cool",
+      "pattern_intensity": "high",
+      "texture_intensity": "low",
+      "visual_weight": "medium",
+      "compatible_styles": [
+        "modern",
+        "eclectic",
+        "contemporary",
+        "bohemian"
+      ]
+    }
+  },
+  "ZR-031": {
+    "image_sha256": "46cab7da941ccbef7c6ddc092cc773614440ab8a58bd51b50bb95c3ab3549fe0",
+    "design": {
+      "design_category": "textured",
+      "palette_hex": [
+        "#CDB9AA",
+        "#B39C91"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "low",
+      "texture_intensity": "high",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "japandi",
+        "minimalist",
+        "scandinavian",
+        "contemporary"
+      ]
+    }
+  },
+  "ZR-032": {
+    "image_sha256": "216ad9471feb5996641e51d948adf4c16efc924718a946e99a0409c7c340d531",
+    "design": {
+      "design_category": "textured",
+      "palette_hex": [
+        "#A85D2F",
+        "#82441F"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "medium",
+      "texture_intensity": "high",
+      "visual_weight": "heavy",
+      "compatible_styles": [
+        "modern",
+        "contemporary",
+        "bohemian",
+        "traditional_indian"
+      ]
+    }
+  },
+  "ZR-034": {
+    "image_sha256": "ecf8ccb8b7fa2f40cc79d29644ba75c77b6e4a47c66aa30894a9883053f816ab",
+    "design": {
+      "design_category": "textured",
+      "palette_hex": [
+        "#C4B293",
+        "#E4D9C2",
+        "#A28D70"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "medium",
+      "texture_intensity": "high",
+      "visual_weight": "light",
+      "compatible_styles": [
+        "japandi",
+        "scandinavian",
+        "contemporary",
+        "bohemian"
+      ]
+    }
+  },
+  "ZR-042": {
+    "image_sha256": "56fd7d47b0942a4c8d7e9fea2c78b7833cb98419ed575c3f467a21e25b1aa3dc",
+    "design": {
+      "design_category": "minimalist",
+      "palette_hex": [
+        "#604435",
+        "#785D4C"
+      ],
+      "colour_temperature": "warm",
+      "pattern_intensity": "low",
+      "texture_intensity": "high",
+      "visual_weight": "heavy",
+      "compatible_styles": [
+        "japandi",
+        "minimalist",
+        "contemporary",
+        "bohemian"
+      ]
+    }
+  }
+}

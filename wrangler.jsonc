@@ -33,6 +33,8 @@
 			"service": "the-house-of-zari"
 		}
 	],
+	"ai": { "binding": "STUDIO_AI", "remote": true },
+	"vars": { "STUDIO_ENABLED": "0" },
 	"images": {
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image

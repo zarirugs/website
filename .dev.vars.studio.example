@@ -1,0 +1,17 @@
+# Copy only the settings you need to .dev.vars for Cloudflare preview.
+# Production non-secrets belong in wrangler.jsonc and secrets in Workers.
+STUDIO_ENABLED=0
+STUDIO_MODEL=@cf/cloudflare/clef-flash
+STUDIO_MODEL_VERSION=1
+STUDIO_PROMPT=compact
+STUDIO_IMAGE_EDGE=768
+STUDIO_CACHE_SECONDS=3600
+STUDIO_DAILY_NEURONS=8000
+STUDIO_RESERVE_NEURONS=24
+STUDIO_TIMEOUT_MS=8500
+STUDIO_TURNSTILE_SITE_KEY=
+STUDIO_TURNSTILE_SECRET=
+STUDIO_CACHE_SECRET=
+STUDIO_MIN_SCORE=0.62
+STUDIO_DIVERSITY=0.23
+STUDIO_WEIGHTS='{"colour":30,"style":25,"pattern":15,"texture":10,"room":10,"contrast":10}'

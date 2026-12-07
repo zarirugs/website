@@ -44,3 +44,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare local secrets and private Studio benchmark output
+.dev.vars*
+!.dev.vars.studio.example
+/.studio-work/

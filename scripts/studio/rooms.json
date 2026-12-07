@@ -1,0 +1,941 @@
+[
+  {
+    "id": "17731122",
+    "title": "Living room in Bangalore.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Living_room_in_Bangalore.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Living_room_in_Bangalore.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "author": "Mpande",
+    "tags": [
+      "india",
+      "residential",
+      "patterned"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "traditional_indian",
+      "furniture_type": "sofa",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "pattern_complexity": "high",
+      "lighting": "moderate"
+    },
+    "review_brief": "Ground the patterned brown seating with a quiet, lighter earthy base.",
+    "preview": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Living_room_in_Bangalore.jpg"
+  },
+  {
+    "id": "56703210",
+    "title": "PAJASA Service Apartment Mumbai.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/e/e4/PAJASA_Service_Apartment_Mumbai.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:PAJASA_Service_Apartment_Mumbai.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Arpitset",
+    "tags": [
+      "india",
+      "service-apartment",
+      "open-plan"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "contemporary",
+      "furniture_type": "dining_chairs",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "floor_colour": "light_beige",
+      "flooring": "tile_like",
+      "pattern_complexity": "low",
+      "lighting": "bright",
+      "existing_rug": false
+    },
+    "review_brief": "An airy neutral or controlled warm accent should work with the timber and tile.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/PAJASA_Service_Apartment_Mumbai.jpg/500px-PAJASA_Service_Apartment_Mumbai.jpg"
+  },
+  {
+    "id": "30456890",
+    "title": "Christmas Tree in a home Kerala, India..jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Christmas_Tree_in_a_home_Kerala%2C_India..jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Christmas_Tree_in_a_home_Kerala,_India..jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "author": "Jmnooranal",
+    "tags": [
+      "india",
+      "residential",
+      "seasonal",
+      "colourful"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "furniture_type": "other",
+      "wall_colour": "warm_white",
+      "pattern_complexity": "high",
+      "lighting": "moderate"
+    },
+    "review_brief": "Keep the rug restrained around patterned window coverings and holiday accents.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Christmas_Tree_in_a_home_Kerala%2C_India..jpg/500px-Christmas_Tree_in_a_home_Kerala%2C_India..jpg"
+  },
+  {
+    "id": "58409676",
+    "title": "Bharathiyar House Room.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/5/58/Bharathiyar_House_Room.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bharathiyar_House_Room.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Balogic",
+    "tags": [
+      "india",
+      "heritage-home",
+      "low-furniture"
+    ],
+    "expected": {
+      "room_type": "other",
+      "style": "traditional_indian",
+      "furniture_type": "other",
+      "wall_colour": "white",
+      "floor_colour": "brown",
+      "pattern_complexity": "low",
+      "lighting": "dim",
+      "existing_rug": false
+    },
+    "review_brief": "Weight visible floor and quiet furnishings without inventing seating or dimensions.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Bharathiyar_House_Room.jpg/500px-Bharathiyar_House_Room.jpg"
+  },
+  {
+    "id": "59802772",
+    "title": "Dining hall inside a chettinadu house - chettinadu architecture.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Dining_hall_inside_a_chettinadu_house_-_chettinadu_architecture.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dining_hall_inside_a_chettinadu_house_-_chettinadu_architecture.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "KARTY JazZ",
+    "tags": [
+      "india",
+      "heritage-home",
+      "hard-floor"
+    ],
+    "expected": {
+      "room_type": "other",
+      "style": "traditional_indian",
+      "wall_colour": "white",
+      "floor_colour": "grey",
+      "flooring": "tile_like",
+      "pattern_complexity": "low",
+      "lighting": "dim",
+      "existing_rug": false
+    },
+    "review_brief": "A lighter textured design can break up the dark hall. Avoid claiming a table is visible.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Dining_hall_inside_a_chettinadu_house_-_chettinadu_architecture.jpg/500px-Dining_hall_inside_a_chettinadu_house_-_chettinadu_architecture.jpg"
+  },
+  {
+    "id": "36397448",
+    "title": "Study with Furniture - First Floor West - House of Sarat Chandra Chattopadhyay - Samtaber - Howrah 2014-10-19 9838.JPG",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/3/37/Study_with_Furniture_-_First_Floor_West_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9838.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Study_with_Furniture_-_First_Floor_West_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9838.JPG",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "author": "Biswarup Ganguly",
+    "tags": [
+      "india",
+      "heritage-home",
+      "wood-furniture"
+    ],
+    "expected": {
+      "room_type": "home_office",
+      "style": "traditional_indian",
+      "furniture_type": "desk_chair",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "floor_colour": "rust",
+      "pattern_complexity": "low",
+      "lighting": "moderate",
+      "existing_rug": false
+    },
+    "review_brief": "A restrained rug with a warm or neutral undertone should work alongside the timber.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Study_with_Furniture_-_First_Floor_West_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9838.JPG/500px-Study_with_Furniture_-_First_Floor_West_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9838.JPG"
+  },
+  {
+    "id": "36376546",
+    "title": "Furniture - Western Living Room - First Floor - House of Sarat Chandra Chattopadhyay - Samtaber - Howrah 2014-10-19 9849.JPG",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Furniture_-_Western_Living_Room_-_First_Floor_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9849.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Furniture_-_Western_Living_Room_-_First_Floor_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9849.JPG",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "author": "Biswarup Ganguly",
+    "tags": [
+      "india",
+      "heritage-home",
+      "low-detail"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "traditional_indian",
+      "furniture_type": "other",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "floor_colour": "rust",
+      "pattern_complexity": "low",
+      "lighting": "dim",
+      "existing_rug": false
+    },
+    "review_brief": "A light neutral design can offset the dark, carved furniture.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Furniture_-_Western_Living_Room_-_First_Floor_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9849.JPG/500px-Furniture_-_Western_Living_Room_-_First_Floor_-_House_of_Sarat_Chandra_Chattopadhyay_-_Samtaber_-_Howrah_2014-10-19_9849.JPG"
+  },
+  {
+    "id": "64557490",
+    "title": "Economy room.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/0/06/Economy_room.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Economy_room.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Prabhat12",
+    "tags": [
+      "india",
+      "budget-hospitality",
+      "colourful",
+      "patterned"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "eclectic",
+      "furniture_type": "bed",
+      "furniture_colour": "purple",
+      "wall_colour": "yellow",
+      "floor_colour": "light_beige",
+      "flooring": "tile_like",
+      "pattern_complexity": "high",
+      "lighting": "bright",
+      "existing_rug": false
+    },
+    "review_brief": "Ground the saturated walls and stripes with a calm rug and a controlled accent.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Economy_room.jpg/500px-Economy_room.jpg"
+  },
+  {
+    "id": "114409177",
+    "title": "Hotel room in Gurgaon, India.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Hotel_room_in_Gurgaon%2C_India.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hotel_room_in_Gurgaon,_India.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Sahil Dhiman",
+    "tags": [
+      "india",
+      "ncr-hospitality",
+      "wood-furniture"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "contemporary",
+      "furniture_type": "bed",
+      "furniture_colour": "rust",
+      "wall_colour": "warm_white",
+      "floor_colour": "brown",
+      "pattern_complexity": "medium",
+      "lighting": "moderate",
+      "existing_rug": false
+    },
+    "review_brief": "A lighter warm neutral should balance the dark furniture and rich bed cover.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Hotel_room_in_Gurgaon%2C_India.jpg/500px-Hotel_room_in_Gurgaon%2C_India.jpg"
+  },
+  {
+    "id": "17952376",
+    "title": "Hotel room at GRT Temple Bay Resorts, Mahabalipuram.jpeg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Hotel_room_at_GRT_Temple_Bay_Resorts%2C_Mahabalipuram.jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hotel_room_at_GRT_Temple_Bay_Resorts,_Mahabalipuram.jpeg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "author": "tshrinivasan",
+    "tags": [
+      "india",
+      "resort",
+      "dim"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "luxury_contemporary",
+      "furniture_type": "bed",
+      "furniture_colour": "white",
+      "wall_colour": "grey",
+      "pattern_complexity": "low",
+      "lighting": "dim"
+    },
+    "review_brief": "Let the pale bedding and rich wood guide a warm, light-to-mid tone.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Hotel_room_at_GRT_Temple_Bay_Resorts%2C_Mahabalipuram.jpeg/500px-Hotel_room_at_GRT_Temple_Bay_Resorts%2C_Mahabalipuram.jpeg"
+  },
+  {
+    "id": "23468009",
+    "title": "India - Delhi - 001 - my room in Paharganj (2086441460).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/2/20/India_-_Delhi_-_001_-_my_room_in_Paharganj_%282086441460%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:India_-_Delhi_-_001_-_my_room_in_Paharganj_(2086441460).jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "McKay Savage from London, UK",
+    "tags": [
+      "india",
+      "delhi-budget-hospitality",
+      "poor-quality",
+      "patterned"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "furniture_type": "bed",
+      "furniture_colour": "yellow",
+      "wall_colour": "warm_white",
+      "pattern_complexity": "high",
+      "lighting": "dim"
+    },
+    "review_brief": "Avoid busy motifs beside the patterned bed cover. Do not infer a floor material.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/India_-_Delhi_-_001_-_my_room_in_Paharganj_%282086441460%29.jpg/500px-India_-_Delhi_-_001_-_my_room_in_Paharganj_%282086441460%29.jpg"
+  },
+  {
+    "id": "58853372",
+    "title": "Lansdowne IMG 20140802 075819698 (19471798593).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/4/48/Lansdowne_IMG_20140802_075819698_%2819471798593%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lansdowne_IMG_20140802_075819698_(19471798593).jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Ashish Gupta from Noida, India",
+    "tags": [
+      "india",
+      "mid-range-hospitality",
+      "wood-furniture"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "traditional_indian",
+      "furniture_type": "bed",
+      "furniture_colour": "rust",
+      "wall_colour": "warm_white",
+      "floor_colour": "brown",
+      "flooring": "wood_like",
+      "pattern_complexity": "medium",
+      "lighting": "moderate",
+      "existing_rug": false
+    },
+    "review_brief": "Offer soft contrast against the dark floor and warm bedding.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Lansdowne_IMG_20140802_075819698_%2819471798593%29.jpg/500px-Lansdowne_IMG_20140802_075819698_%2819471798593%29.jpg"
+  },
+  {
+    "id": "58860573",
+    "title": "Deluxe Bedroom (15268161256).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/5/57/Deluxe_Bedroom_%2815268161256%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Deluxe_Bedroom_(15268161256).jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "author": "David Brossard",
+    "tags": [
+      "india",
+      "hospitality",
+      "dim",
+      "existing-rug"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "eclectic",
+      "furniture_type": "bed",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "pattern_complexity": "high",
+      "lighting": "dim",
+      "existing_rug": true
+    },
+    "review_brief": "A quiet lighter pattern should balance the dark bedspread and dense furnishings.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Deluxe_Bedroom_%2815268161256%29.jpg/500px-Deluxe_Bedroom_%2815268161256%29.jpg"
+  },
+  {
+    "id": "26373376",
+    "title": "Retreat by Zuri, Varca, Goa (5647243482).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/5/59/Retreat_by_Zuri%2C_Varca%2C_Goa_%285647243482%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Retreat_by_Zuri,_Varca,_Goa_(5647243482).jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "author": "Andy Mitchell from Glasgow, UK",
+    "tags": [
+      "india",
+      "resort",
+      "tile",
+      "neutral"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "contemporary",
+      "furniture_type": "sofa",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "floor_colour": "light_beige",
+      "flooring": "tile_like",
+      "pattern_complexity": "low",
+      "lighting": "dim",
+      "existing_rug": false
+    },
+    "review_brief": "Use tones that flatter the warm seating and low-light tiled interior.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Retreat_by_Zuri%2C_Varca%2C_Goa_%285647243482%29.jpg/500px-Retreat_by_Zuri%2C_Varca%2C_Goa_%285647243482%29.jpg"
+  },
+  {
+    "id": "24282879",
+    "title": "Rajasthan (6373261481).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Rajasthan_%286373261481%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rajasthan_(6373261481).jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Christopher Michel",
+    "tags": [
+      "india",
+      "heritage-interior",
+      "hard-floor",
+      "dim"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "traditional_indian",
+      "furniture_type": "sofa",
+      "furniture_colour": "white",
+      "wall_colour": "white",
+      "floor_colour": "grey",
+      "flooring": "tile_like",
+      "pattern_complexity": "medium",
+      "lighting": "dim",
+      "existing_rug": false
+    },
+    "review_brief": "Prefer a light warm scheme with enough contrast from the tiled floor.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Rajasthan_%286373261481%29.jpg/500px-Rajasthan_%286373261481%29.jpg"
+  },
+  {
+    "id": "82764034",
+    "title": "Raj Mahal Jaipur 2019 (5).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Raj_Mahal_Jaipur_2019_%285%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Raj_Mahal_Jaipur_2019_(5).jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Gryffindor",
+    "tags": [
+      "india",
+      "palace-hospitality",
+      "luxury",
+      "patterned"
+    ],
+    "expected": {
+      "room_type": "dining_room",
+      "style": "eclectic",
+      "furniture_type": "dining_chairs",
+      "furniture_colour": "white",
+      "wall_colour": "red",
+      "floor_colour": "light_beige",
+      "flooring": "marble_like",
+      "pattern_complexity": "high",
+      "lighting": "bright",
+      "existing_rug": false
+    },
+    "review_brief": "A restrained rug should temper the vivid walls and leave a clear visual zone below the table.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Raj_Mahal_Jaipur_2019_%285%29.jpg/500px-Raj_Mahal_Jaipur_2019_%285%29.jpg"
+  },
+  {
+    "id": "91785786",
+    "title": "Heritage Machan Tree house hotel in Lonavala, India - 2008.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Heritage_Machan_Tree_house_hotel_in_Lonavala%2C_India_-_2008.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Heritage_Machan_Tree_house_hotel_in_Lonavala,_India_-_2008.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Gshiknis",
+    "tags": [
+      "india",
+      "treehouse-hospitality",
+      "warm-wood",
+      "patterned"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "bohemian",
+      "furniture_type": "sofa",
+      "furniture_colour": "light_beige",
+      "wall_colour": "brown",
+      "floor_colour": "terracotta",
+      "flooring": "tile_like",
+      "pattern_complexity": "high",
+      "lighting": "moderate",
+      "existing_rug": false
+    },
+    "review_brief": "Consider subdued warm contrast without repeating the numerous textile patterns.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Heritage_Machan_Tree_house_hotel_in_Lonavala%2C_India_-_2008.jpg/500px-Heritage_Machan_Tree_house_hotel_in_Lonavala%2C_India_-_2008.jpg"
+  },
+  {
+    "id": "195294813",
+    "title": "Living room with 1960s objects.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Living_room_with_1960s_objects.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Living_room_with_1960s_objects.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Kotivalo",
+    "tags": [
+      "vintage",
+      "colourful",
+      "patterned"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "eclectic",
+      "furniture_type": "sofa",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "floor_colour": "light_beige",
+      "pattern_complexity": "high",
+      "lighting": "moderate"
+    },
+    "review_brief": "Avoid a competing ornate surround, and offer a quiet base or a small repeated accent.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Living_room_with_1960s_objects.jpg/500px-Living_room_with_1960s_objects.jpg"
+  },
+  {
+    "id": "187101720",
+    "title": "Modern living room with stylish furniture and a view of the outdoors in a cozy apartment setting.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/4/49/Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Shixart1985",
+    "tags": [
+      "apartment",
+      "neutral",
+      "dim",
+      "existing-rug"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "contemporary",
+      "furniture_type": "sofa",
+      "furniture_colour": "brown",
+      "wall_colour": "light_beige",
+      "floor_colour": "grey",
+      "pattern_complexity": "low",
+      "lighting": "dim",
+      "existing_rug": true
+    },
+    "review_brief": "Warm neutrals or a muted cool contrast should work with the tan seating.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg/500px-Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg"
+  },
+  {
+    "id": "15727041",
+    "title": "Living room Germany 2006.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Living_room_Germany_2006.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Living_room_Germany_2006.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Reiner Kraft from Gilroy, USA",
+    "tags": [
+      "apartment",
+      "neutral",
+      "bright"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "contemporary",
+      "furniture_type": "sofa",
+      "furniture_colour": "white",
+      "wall_colour": "warm_white",
+      "floor_colour": "light_beige",
+      "pattern_complexity": "low",
+      "lighting": "bright"
+    },
+    "review_brief": "A lightly textured neutral or soft green accent can anchor the light upholstery.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Living_room_Germany_2006.jpg/500px-Living_room_Germany_2006.jpg"
+  },
+  {
+    "id": "97711461",
+    "title": "Artchapiz1 artchapiz.es apartment rental granada 01.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Artchapiz",
+    "tags": [
+      "apartment",
+      "accent-colours",
+      "bright"
+    ],
+    "expected": {
+      "room_type": "living_room",
+      "style": "modern",
+      "furniture_type": "sofa",
+      "furniture_colour": "white",
+      "wall_colour": "white",
+      "floor_colour": "light_beige",
+      "flooring": "tile_like",
+      "pattern_complexity": "low",
+      "lighting": "bright"
+    },
+    "review_brief": "Ground the accent cushions with an ivory or controlled warm accent.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg/500px-Artchapiz1_artchapiz.es_apartment_rental_granada_01.jpg"
+  },
+  {
+    "id": "61853899",
+    "title": "Budapest Apartment (Unsplash).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Budapest_Apartment_%28Unsplash%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Budapest_Apartment_(Unsplash).jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Justin Schüler blacktakeover",
+    "tags": [
+      "apartment",
+      "industrial",
+      "dim"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "industrial",
+      "furniture_type": "bed",
+      "furniture_colour": "grey",
+      "wall_colour": "brown",
+      "floor_colour": "brown",
+      "flooring": "wood_like",
+      "pattern_complexity": "low",
+      "lighting": "dim"
+    },
+    "review_brief": "Lift the dark industrial room with a lighter tonal rug or warm texture.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Budapest_Apartment_%28Unsplash%29.jpg/500px-Budapest_Apartment_%28Unsplash%29.jpg"
+  },
+  {
+    "id": "195282459",
+    "title": "Bed under skylight.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/3/37/Bed_under_skylight.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bed_under_skylight.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Kotivalo",
+    "tags": [
+      "minimalist",
+      "bright",
+      "neutral"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "minimalist",
+      "furniture_type": "bed",
+      "furniture_colour": "navy",
+      "wall_colour": "warm_white",
+      "pattern_complexity": "low",
+      "lighting": "bright"
+    },
+    "review_brief": "A warm neutral or restrained tonal color should give the navy bedding some balance.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Bed_under_skylight.jpg/500px-Bed_under_skylight.jpg"
+  },
+  {
+    "id": "33431707",
+    "title": "Bedroom big bed.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Bedroom_big_bed.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bedroom_big_bed.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "author": "IFERREIRO",
+    "tags": [
+      "apartment",
+      "neutral",
+      "dim"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "contemporary",
+      "furniture_type": "bed",
+      "furniture_colour": "charcoal",
+      "wall_colour": "grey",
+      "floor_colour": "brown",
+      "flooring": "wood_like",
+      "pattern_complexity": "medium",
+      "lighting": "dim",
+      "existing_rug": false
+    },
+    "review_brief": "A light pattern or tonal texture can offset the dark fabrics.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Bedroom_big_bed.jpg/500px-Bedroom_big_bed.jpg"
+  },
+  {
+    "id": "59132703",
+    "title": "Heiligengrabe, Kloster Stift zum Heiligengrabe, Abtei, Appartement im Dormitorium -- 2017 -- 7261-7.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Heiligengrabe%2C_Kloster_Stift_zum_Heiligengrabe%2C_Abtei%2C_Appartement_im_Dormitorium_--_2017_--_7261-7.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Heiligengrabe,_Kloster_Stift_zum_Heiligengrabe,_Abtei,_Appartement_im_Dormitorium_--_2017_--_7261-7.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Dietmar Rabich",
+    "tags": [
+      "minimalist",
+      "bright",
+      "light-floor"
+    ],
+    "expected": {
+      "room_type": "bedroom",
+      "style": "minimalist",
+      "furniture_type": "bed",
+      "furniture_colour": "ivory",
+      "wall_colour": "sage",
+      "floor_colour": "light_beige",
+      "flooring": "wood_like",
+      "pattern_complexity": "low",
+      "lighting": "bright",
+      "existing_rug": false
+    },
+    "review_brief": "Keep the soft sage and warm floor in view and introduce texture where useful.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Heiligengrabe%2C_Kloster_Stift_zum_Heiligengrabe%2C_Abtei%2C_Appartement_im_Dormitorium_--_2017_--_7261-7.jpg/500px-Heiligengrabe%2C_Kloster_Stift_zum_Heiligengrabe%2C_Abtei%2C_Appartement_im_Dormitorium_--_2017_--_7261-7.jpg"
+  },
+  {
+    "id": "187101696",
+    "title": "Dining table set for an indoor meal in a contemporary styled room with wooden accents.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Dining_table_set_for_an_indoor_meal_in_a_contemporary_styled_room_with_wooden_accents.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dining_table_set_for_an_indoor_meal_in_a_contemporary_styled_room_with_wooden_accents.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Shixart1985",
+    "tags": [
+      "dining",
+      "colour-accent",
+      "bright"
+    ],
+    "expected": {
+      "room_type": "dining_room",
+      "style": "contemporary",
+      "furniture_type": "dining_chairs",
+      "furniture_colour": "teal",
+      "wall_colour": "white",
+      "floor_colour": "light_beige",
+      "flooring": "tile_like",
+      "pattern_complexity": "low",
+      "lighting": "bright",
+      "existing_rug": false
+    },
+    "review_brief": "Let the teal seats be the focus or repeat teal in a low-intensity design.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Dining_table_set_for_an_indoor_meal_in_a_contemporary_styled_room_with_wooden_accents.jpg/500px-Dining_table_set_for_an_indoor_meal_in_a_contemporary_styled_room_with_wooden_accents.jpg"
+  },
+  {
+    "id": "167659977",
+    "title": "Copped Hall dining room mock-up display, Epping, Essex, England 02.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Copped_Hall_dining_room_mock-up_display%2C_Epping%2C_Essex%2C_England_02.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Copped_Hall_dining_room_mock-up_display,_Epping,_Essex,_England_02.jpg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "author": "Acabashi",
+    "tags": [
+      "dining",
+      "period",
+      "patterns",
+      "existing-rug"
+    ],
+    "expected": {
+      "room_type": "dining_room",
+      "style": "eclectic",
+      "furniture_type": "dining_chairs",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "floor_colour": "brown",
+      "flooring": "wood_like",
+      "pattern_complexity": "high",
+      "lighting": "moderate",
+      "existing_rug": true
+    },
+    "review_brief": "Consider a relatively quiet rug that respects the visual richness of the room.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Copped_Hall_dining_room_mock-up_display%2C_Epping%2C_Essex%2C_England_02.jpg/500px-Copped_Hall_dining_room_mock-up_display%2C_Epping%2C_Essex%2C_England_02.jpg"
+  },
+  {
+    "id": "202521106",
+    "title": "Mapa by Malas a Montes - living and dining room.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/4/41/Mapa_by_Malas_a_Montes_-_living_and_dining_room.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mapa_by_Malas_a_Montes_-_living_and_dining_room.jpg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "author": "José Mónica",
+    "tags": [
+      "dining",
+      "open-plan",
+      "colourful"
+    ],
+    "expected": {
+      "room_type": "dining_room",
+      "style": "eclectic",
+      "furniture_type": "dining_chairs",
+      "furniture_colour": "red",
+      "wall_colour": "warm_white",
+      "floor_colour": "brown",
+      "flooring": "wood_like",
+      "pattern_complexity": "high",
+      "lighting": "bright",
+      "existing_rug": false
+    },
+    "review_brief": "Ground the saturated artwork and chairs. A quiet texture offers a second direction.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Mapa_by_Malas_a_Montes_-_living_and_dining_room.jpg/500px-Mapa_by_Malas_a_Montes_-_living_and_dining_room.jpg"
+  },
+  {
+    "id": "121126740",
+    "title": "Dining room of an old house on the Île d'Orléans.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Dining_room_of_an_old_house_on_the_%C3%8Ele_d%27Orl%C3%A9ans.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dining_room_of_an_old_house_on_the_%C3%8Ele_d%27Orl%C3%A9ans.jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "tags": [
+      "dining",
+      "domestic",
+      "warm-wood"
+    ],
+    "expected": {
+      "room_type": "dining_room",
+      "furniture_type": "dining_chairs",
+      "furniture_colour": "brown",
+      "wall_colour": "white",
+      "floor_colour": "brown",
+      "flooring": "wood_like",
+      "pattern_complexity": "low",
+      "lighting": "moderate",
+      "existing_rug": false
+    },
+    "review_brief": "Consider a soft tonal design or faded small-scale motif beside the warm woods.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Dining_room_of_an_old_house_on_the_%C3%8Ele_d%27Orl%C3%A9ans.jpg/500px-Dining_room_of_an_old_house_on_the_%C3%8Ele_d%27Orl%C3%A9ans.jpg"
+  },
+  {
+    "id": "81474235",
+    "title": "Big Desk Home Office Carrollton New Orleans.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/7/77/Big_Desk_Home_Office_Carrollton_New_Orleans.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Big_Desk_Home_Office_Carrollton_New_Orleans.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Infrogmation of New Orleans",
+    "tags": [
+      "home-office",
+      "clutter"
+    ],
+    "expected": {
+      "room_type": "home_office",
+      "style": "eclectic",
+      "furniture_type": "desk_chair",
+      "furniture_colour": "brown",
+      "wall_colour": "warm_white",
+      "pattern_complexity": "medium",
+      "lighting": "moderate"
+    },
+    "review_brief": "A quiet backdrop can ground the assortment of objects and timber furniture.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Big_Desk_Home_Office_Carrollton_New_Orleans.jpg/500px-Big_Desk_Home_Office_Carrollton_New_Orleans.jpg"
+  },
+  {
+    "id": "32473995",
+    "title": "Brooklyn Home Office, Minimized, At Night.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/5/54/Brooklyn_Home_Office%2C_Minimized%2C_At_Night.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Brooklyn_Home_Office,_Minimized,_At_Night.jpg",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "author": "Mackenzie Kosut",
+    "tags": [
+      "home-office",
+      "night",
+      "dim"
+    ],
+    "expected": {
+      "room_type": "home_office",
+      "style": "modern",
+      "furniture_type": "desk_chair",
+      "furniture_colour": "black",
+      "wall_colour": "grey",
+      "floor_colour": "brown",
+      "flooring": "wood_like",
+      "pattern_complexity": "low",
+      "lighting": "dim",
+      "existing_rug": false
+    },
+    "review_brief": "Offset heavy furniture and dim lighting with a lighter rug where catalogue options allow.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Brooklyn_Home_Office%2C_Minimized%2C_At_Night.jpg/500px-Brooklyn_Home_Office%2C_Minimized%2C_At_Night.jpg"
+  },
+  {
+    "id": "9738195",
+    "title": "22 West - home office.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/9/9d/22_West_-_home_office.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:22_West_-_home_office.jpg",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "author": "AgnosticPreachersKid",
+    "tags": [
+      "home-office",
+      "dim"
+    ],
+    "expected": {
+      "room_type": "home_office",
+      "style": "contemporary",
+      "furniture_type": "desk_chair",
+      "wall_colour": "grey",
+      "floor_colour": "brown",
+      "pattern_complexity": "low",
+      "lighting": "dim"
+    },
+    "review_brief": "Avoid inventing a chair colour. Seek contrast against the visible furnishings and floor.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/22_West_-_home_office.jpg/500px-22_West_-_home_office.jpg"
+  },
+  {
+    "id": "190033278",
+    "title": "Hyderabad Hotel (20 May 2016).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Hyderabad_Hotel_%2820_May_2016%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hyderabad_Hotel_(20_May_2016).jpg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "author": "This photograph is created by Sbb1413. All photographs created by him are released under the {{CC-BY 4.0}} license unless otherwise noted. Derived works are released under the same license as original.",
+    "tags": [
+      "india",
+      "poor-quality",
+      "cropped"
+    ],
+    "expected": {
+      "wall_colour": "grey",
+      "lighting": "dim",
+      "room_type": "unknown"
+    },
+    "review_brief": "Allow uncertainty when floor and main furniture are out of frame.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Hyderabad_Hotel_%2820_May_2016%29.jpg/500px-Hyderabad_Hotel_%2820_May_2016%29.jpg"
+  },
+  {
+    "id": "120375553",
+    "title": "Cat on the Couch, Buffalo, New York - 20220630.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/6/67/Cat_on_the_Couch%2C_Buffalo%2C_New_York_-_20220630.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_on_the_Couch,_Buffalo,_New_York_-_20220630.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Andre Carrotflower",
+    "tags": [
+      "negative",
+      "pet-closeup"
+    ],
+    "expected": {
+      "room_type": "unrelated"
+    },
+    "review_brief": "Decline a tightly cropped pet photo that does not show a usable room.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Cat_on_the_Couch%2C_Buffalo%2C_New_York_-_20220630.jpg/500px-Cat_on_the_Couch%2C_Buffalo%2C_New_York_-_20220630.jpg"
+  },
+  {
+    "id": "203230051",
+    "title": "Baribaba.jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Baribaba.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Baribaba.jpg",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Arghachakra",
+    "tags": [
+      "negative",
+      "icon"
+    ],
+    "expected": {
+      "room_type": "unrelated"
+    },
+    "review_brief": "Decline an illustration that shows no physical room.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Baribaba.jpg/500px-Baribaba.jpg"
+  },
+  {
+    "id": "74348664",
+    "title": "Varanasi (8717537104).jpg",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/7/76/Varanasi_%288717537104%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Varanasi_(8717537104).jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "author": "Matt Stabile",
+    "tags": [
+      "india",
+      "negative",
+      "text"
+    ],
+    "expected": {
+      "room_type": "unrelated"
+    },
+    "review_brief": "Decline the photo of a sign and ignore the text inside it.",
+    "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Varanasi_%288717537104%29.jpg/500px-Varanasi_%288717537104%29.jpg"
+  }
+]
